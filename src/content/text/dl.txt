@@ -1,0 +1,314 @@
+@neurons
+W Networks are built from one simple repeatable unit, loosely inspired by biological neurons but far simpler.
+H Understanding any neural network starts here.
+L One neuron can only separate classes with a straight boundary.
+N Inputs|Numbers coming in.
+N Weighted sum|Multiply by weights and add.
+N Bias|Shifts the threshold.
+N Activation|Non-linear function.
+N Output|One number.
+S 0>1|Multiply|Each input is multiplied by its weight.
+S 2>1|Add bias|z = sum + bias.
+S 1>3|Activate|The activation reshapes z.
+S 3>4|Output|The value goes to the next layer.
+U Logistic regression|One sigmoid neuron.
+U Logic gates|A step neuron can do AND and OR.
+U Networks|Millions of neurons combined.
+V Biological neuron
+C Signal|A number|Electrical and chemical
+C Learns by|Gradient updates|Complex biology
+C Complexity|Very simple|Very high
+Q What is z?|The weighted sum plus bias|The activation name|The number of layers|z is computed before activation.
+Q Can one neuron solve XOR?|No|Yes|Only with sigmoid|XOR is not linearly separable.
+Q What does a weight of zero mean?|That input is ignored|The neuron is off|Training stops|It contributes nothing.
+P Build gates by hand in the Neural networks lesson.
+T Make OR.
+T Make AND.
+T Explain the role of the bias.
+@weights
+W A network needs adjustable numbers that training can tune to fit data.
+H Every trained network is defined by its weights and biases plus its architecture.
+L Individual weights are rarely interpretable.
+N Input|A value.
+N Weight|Scales the input.
+N Bias|Added offset.
+N Neuron output|After activation.
+N Training|Changes weights and bias.
+S 0>1|Scale|A large positive weight amplifies, a negative one opposes.
+S 2>3|Shift|Bias moves the activation point.
+S 1>3|Combine|The result is activated.
+S 4>1|Update|Gradient descent nudges each weight.
+U Model files|Mostly stored weights.
+U Transfer learning|Reuse trained weights.
+U Compression|Store weights with fewer bits.
+V Hyperparameter
+C Set by|Training|The person or a search
+C Example|Weight value|Learning rate
+C Count|Can be billions|Usually few
+Q What learns during training?|Weights and biases|The dataset|The activation name|They are the parameters.
+Q A negative weight does what?|Pushes the sum down|Deletes the input|Raises the bias|It opposes activation.
+Q Learning rate is a?|Hyperparameter|Weight|Bias|It is chosen, not learned.
+P Count parameters.
+T Count weights in a 3-4-2 network.
+T Add the biases.
+T Check you get 26.
+@activation
+W Without non-linearity, stacked layers collapse into one linear function.
+H ReLU or similar in hidden layers; sigmoid for a yes or no output; softmax for many classes.
+L Sigmoid and tanh saturate, giving tiny gradients; ReLU units can get stuck at zero.
+N z|The weighted sum.
+N Sigmoid|Squashes to 0..1.
+N Tanh|Squashes to -1..1.
+N ReLU|Zero for negatives.
+N Output a|Passed onward.
+S 0>1|Sigmoid path|1 / (1 + e^-z).
+S 0>2|Tanh path|Centred on zero.
+S 0>3|ReLU path|max(0, z), cheap and common.
+S 3>4|Pass on|The chosen result becomes the output.
+U Hidden layers|ReLU, GELU.
+U Binary output|Sigmoid.
+U Multi-class output|Softmax.
+X relu = lambda z: max(0, z)
+X sigmoid = lambda z: 1 / (1 + math.exp(-z))
+V Linear function
+C Shape|Curved or bent|Straight
+C Stacking|Adds expressive power|Stays linear
+C Decision boundary|Can bend|Straight
+Q Why non-linear?|So depth adds expressive power|To save memory|To avoid data|Linear layers collapse.
+Q ReLU of -3 is?|0|-3|3|Negatives become zero.
+Q Sigmoid output range?|Between 0 and 1|Any number|-1 to 1|Useful for probabilities.
+P Compare functions in the Internals step of Neural networks.
+T Find where sigmoid is flattest.
+T Compare tanh and sigmoid at z = 0.
+T Explain why flatness slows learning.
+@forward
+W A network needs a fixed procedure to turn inputs into a prediction.
+H Every time a trained model is used.
+L It only computes; it does not learn anything.
+N Input layer|Raw features.
+N Hidden layer 1|First combinations.
+N Hidden layer 2|Combinations of combinations.
+N Output|Prediction.
+S 0>0|Load|Place features in the input neurons.
+S 0>1|Layer 1|Weighted sums plus activations.
+S 1>2|Layer 2|Uses layer 1 outputs as inputs.
+S 2>3|Predict|The final layer gives the answer.
+U Inference|Serving predictions.
+U Training|First half of every step.
+U Edge devices|Run small models locally.
+X for W, b in zip(weights, biases):
+X     a = activation(W @ a + b)
+V Backpropagation
+C Direction|Input to output|Output to input
+C Computes|Prediction|Gradients
+C Used in|Training and use|Training
+Q Forward propagation changes weights?|No|Yes|Only biases|It only computes values.
+Q Order of computation?|Layer by layer from input|Output first|Random|Each layer needs the previous one.
+Q One line per layer uses?|Matrix multiplication|Sorting|A database|W @ a computes all sums.
+P Do a forward pass by hand.
+T Use the Visualize step numbers.
+T Compute h1 yourself.
+T Compare with the diagram.
+@backprop
+W Testing each weight separately would be far too slow. The chain rule gets all gradients in one backward pass.
+H Training almost every neural network.
+L Gradients can vanish or explode in deep networks, and it needs differentiable functions.
+N Input|Data.
+N Hidden|Stored activations.
+N Output|Prediction.
+N Loss|Error score.
+N Gradients|Slope per weight.
+S 0>1|Forward|Compute and keep every value.
+S 1>2|Predict|Reach the output.
+S 2>3|Score|Compare with the true answer.
+S 3>2|Blame the output|How does loss change with the output?
+S 2>1|Pass back|Multiply local slopes through each layer.
+S 1>4|Collect|Now every weight has a gradient to use.
+U All deep learning|Image, speech, text models.
+U Autodiff libraries|Do it automatically.
+U Fine-tuning|Same method.
+X loss = criterion(model(x), y)
+X loss.backward()   # backpropagation
+X optimizer.step()  # gradient descent
+V Gradient descent
+C Job|Compute gradients|Use them to update
+C Math|Chain rule|Subtract rate × gradient
+C Alone|Changes nothing|Needs gradients
+Q Backprop computes?|Gradients of the loss|New data|The architecture|Updating is a separate step.
+Q Which rule does it use?|Chain rule|Rule of three|Majority vote|Derivatives of composed functions.
+Q Why keep forward values?|Local slopes depend on them|To display them|To save the dataset|They appear in the derivatives.
+P Follow one gradient.
+T For y = w·x with x = 2, w = 3, target 4, compute y.
+T Loss is (y − 4)². Find dL/dy.
+T Multiply by dy/dw to get dL/dw = 8.
+@gradient
+W Loss has too many parameters to solve directly, so we improve step by step downhill.
+H Training most machine learning models.
+L Sensitive to learning rate and can settle in flat or local regions.
+N Current weights|Where we are.
+N Loss|How wrong.
+N Gradient|Uphill direction.
+N Update|Step against it.
+S 0>1|Measure|Compute loss on a batch.
+S 1>2|Differentiate|Find the slope.
+S 2>3|Step|w = w − rate × slope.
+S 3>0|Repeat|Continue until loss stops improving.
+U Neural networks|With backpropagation.
+U Regression|Fit line parameters.
+U Variants|Momentum and Adam.
+X w -= learning_rate * gradient
+V Closed-form solution
+C Method|Iterative steps|Direct formula
+C Works for|Almost any differentiable model|Special cases like linear regression
+C Cost|Many passes|One big computation
+Q Too large a learning rate causes?|Overshooting|Guaranteed minimum|No change|Steps jump past the valley.
+Q Why subtract the gradient?|It points uphill|It points downhill|It is zero|We want lower loss.
+Q Mini-batch means?|Gradient from a small subset|Tiny model|One epoch only|It is faster and noisier.
+P Experiment in the gradient descent lab.
+T Find a rate that is too small.
+T Find one that overshoots.
+T Reach the deeper valley.
+@cnn
+W Fully connected layers ignore image layout and need huge numbers of weights. Convolutions reuse a small filter everywhere.
+H Images, video frames and other grid data.
+L Sees local regions first and can struggle with long-range relations without depth or attention.
+N Image|Grid of pixels.
+N Convolution|Small filters slide across.
+N Feature maps|Where each pattern appears.
+N Pooling|Shrinks the maps.
+N Classifier|Decides the label.
+S 0>1|Slide a filter|Multiply a patch by the kernel and sum.
+S 1>2|Build maps|Each filter yields one map.
+S 2>3|Downsample|Keep the strongest signals.
+S 3>1|Stack|Later layers combine edges into shapes.
+S 3>4|Classify|Final layers output probabilities.
+U Medical imaging|Highlight suspicious areas.
+U Quality control|Find defects.
+U Phones|Camera features.
+X out[i][j] = sum(img[i+a][j+b] * kernel[a][b]
+X                 for a in range(3) for b in range(3))
+V Dense network
+C Weights|Shared filters|One per connection
+C Layout|Preserved|Flattened away
+C Image size|Scales well|Explodes
+Q A filter is?|A small grid of learned weights|A photo effect only|A database query|Training learns the values.
+Q Weight sharing means?|The same filter is used at every position|Users share files|All weights are equal|This cuts parameters.
+Q Pooling does?|Reduces map size|Adds colour|Labels data|It summarises regions.
+P Use the convolution lab.
+T Paint a vertical line.
+T Apply both edge filters.
+T Explain the different results.
+@rnn
+W Sequences have order and variable length. A recurrent network keeps a state as it reads step by step.
+H Small streaming or time series tasks.
+L Hard to remember far back and cannot process steps in parallel.
+N Input t|Current item.
+N Hidden state|Memory so far.
+N Cell|Same weights every step.
+N Output t|Result at this step.
+S 0>2|Read|Take the next item.
+S 1>2|Recall|Combine it with the previous state.
+S 2>1|Update memory|Produce a new state.
+S 2>3|Emit|Optionally output something.
+U Sensor streams|Predict the next reading.
+U Early translation|Before transformers.
+U Keyword spotting|Small audio models.
+X h = tanh(Wx @ x_t + Wh @ h + b)
+V Transformer
+C Order|One step at a time|All positions together
+C Long range|Weak|Strong via attention
+C Streaming|Natural|Needs full or cached context
+Q The hidden state holds?|A summary of earlier inputs|The labels|The learning rate|It carries memory.
+Q Weights across time steps are?|Shared|Different each step|Random at use|One cell is reused.
+Q Main weakness?|Long-range memory|Cannot handle order|No outputs|Gradients fade over many steps.
+P Trace a sequence.
+T Pick the sequence 1, 0, 1.
+T Define state = previous state + input.
+T Write the state after each step.
+@lstm
+W Plain RNNs forget because gradients fade. LSTMs add a cell memory controlled by gates.
+H Sequence tasks needing longer memory with modest compute.
+L Still sequential, and largely replaced by transformers for language.
+N Input + state|Current item and past output.
+N Forget gate|What to erase.
+N Input gate|What to write.
+N Cell memory|Long-term track.
+N Output gate|What to reveal.
+S 0>1|Forget|A sigmoid decides how much memory to keep.
+S 1>3|Erase|Memory is scaled.
+S 0>2|Select new facts|Another gate picks what to add.
+S 2>3|Write|New content is added to memory.
+S 3>4|Read|The output gate exposes part of it.
+U Forecasting|Demand and sensors.
+U Speech|Older recognition systems.
+U Anomaly detection|Learn normal sequences.
+V Plain RNN
+C Memory|Gated cell|Single state
+C Long range|Better|Poor
+C Parameters|About four times more|Fewer
+Q Gates output values in?|0 to 1|Any range|Only -1 or 1|They scale information.
+Q Purpose of the cell state?|Carry information over long spans|Store the dataset|Pick the learning rate|It changes gently.
+Q LSTM processes a sequence?|Step by step|All at once|Backwards only|It is recurrent.
+P Play the gate.
+T Keep a memory value of 5.
+T Apply forget gate 0.5 then add 2.
+T Say what gate 1 would have done.
+@attention
+W A word's meaning depends on other words. Attention lets each position choose which others to draw from.
+H Core of transformers; used across text, images and audio.
+L Cost grows with the square of sequence length, and weights are not a full explanation of a decision.
+N Tokens|Input vectors.
+N Queries|What each looks for.
+N Keys|What each offers.
+N Scores|Query times key, softmaxed.
+N Values|Information to mix.
+N New vectors|Weighted blend.
+S 0>1|Make queries|A learned matrix projects each token.
+S 0>2|Make keys|Another projection.
+S 1>3|Compare|Dot products, scaled by the square root of size.
+S 3>4|Weight|Softmax weights multiply the values.
+S 4>5|Blend|Each token gets a context-aware vector.
+U Translation|Align words.
+U Chatbots|Track references.
+U Vision|Relate image patches.
+X w = softmax(Q @ K.T / sqrt(d))
+X out = w @ V
+V RNN memory
+C Access|Any position directly|Through a chain
+C Parallel|Yes|No
+C Cost|Quadratic in length|Linear
+Q Softmax weights for one query sum to?|1|0|The token count|They form a distribution.
+Q Why divide by √d?|Keep scores in a stable range|Make it faster|Remove keys|Large dots saturate softmax.
+Q In a text generator, a token may attend to?|Itself and earlier tokens|Future tokens|No tokens|A causal mask hides the future.
+P Use the attention lab.
+T Pick a word and read its weights.
+T Find which word it attends to most.
+T Change the sharpness.
+@transformers
+W Recurrent models were slow and forgetful. Transformers use attention to process all positions in parallel.
+H Language, vision and audio at scale.
+L Needs much data and compute; cost rises with length.
+N Token embeddings|Plus position information.
+N Self-attention|Mixes across positions.
+N Feed-forward|Processes each position.
+N Add and normalize|Stabilises deep stacks.
+N Output|Next token or labels.
+S 0>1|Attend|Several heads look for different relations.
+S 1>3|Residual|Add the input back and normalize.
+S 3>2|Transform|A small network at each position.
+S 2>1|Stack|Repeat for many layers.
+S 2>4|Output|The final vectors give predictions.
+U LLMs|GPT-style and Claude-style models.
+U Translation|Its original use.
+U Vision transformers|Images as patches.
+V RNN
+C Processing|Parallel|Sequential
+C Long context|Strong|Weak
+C Hardware use|Excellent|Limited
+Q Why are position signals needed?|Attention alone ignores order|To save memory|To label data|Order must be added.
+Q Multiple heads allow?|Several kinds of relations at once|Several users|Several datasets|Each head learns its own projections.
+Q Introduced in which paper?|Attention Is All You Need (2017)|The first perceptron paper|A 1990 LSTM paper|Vaswani and colleagues.
+P Draw one block.
+T Draw attention and feed-forward.
+T Add residual arrows.
+T Explain each in one line.

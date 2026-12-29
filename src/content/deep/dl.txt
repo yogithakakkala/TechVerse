@@ -1,0 +1,204 @@
+@neural-networks
+D Each layer computes a = f(Wx + b): a matrix of weights, a vector of biases and a non-linear function. Stacking layers lets later ones build on features found by earlier ones. With enough hidden units a network can approximate a very wide range of functions, but that says nothing about how easily training will find it.
+D Training minimises a loss over examples using gradients from backpropagation. What matters in the end is performance on data the network never saw, so data quality and overfitting control often matter more than extra layers.
+E A 2-3-1 network has 2×3 = 6 weights into the hidden layer.
+E Plus 3×1 = 3 weights into the output.
+E Plus 3 + 1 = 4 biases.
+E Total: 13 numbers to learn.
+E A 784-128-10 digit classifier already has 101,770.
+@neurons
+D A neuron computes z = w·x + b, then a = f(z). Geometrically, z = 0 is a line (or flat plane) through input space. The weights set its orientation and the bias shifts it.
+D With a step function it says which side of the line you are on. With a sigmoid it gives a soft score that grows with distance from the line.
+E Inputs x = (2, 1), weights (0.5, −1), bias 0.5.
+E Weighted sum: 0.5×2 + (−1)×1 = 0.
+E Add bias: z = 0.5.
+E Sigmoid: 1/(1 + e^−0.5) ≈ 0.62.
+E Raising the bias to 2 gives about 0.88.
+F The neuron has nothing to respond to.
+F Inputs cannot be combined or weighed by importance.
+F The boundary is forced through the origin.
+F The neuron can only be linear.
+F Its result never reaches anything else.
+M A neuron is a small model of a brain cell.|F|It is a loose inspiration; the maths is far simpler than biology.
+M The bias lets a neuron activate even when all inputs are zero.|T|z then equals the bias.
+M Larger z always means the input is more important.|F|Importance depends on weights and input scale.
+A What boundary can one neuron draw?|A single straight line or flat hyperplane.
+A Why multiply by weights?|To control how much and in what direction each input counts.
+@weights
+D Weights start as small random numbers. Random starts break symmetry: if all weights in a layer were equal, every neuron there would compute and learn the same thing.
+D Parameter count for a dense layer is inputs × outputs + outputs. Large models have billions, which is why memory and precision matter; storing them in fewer bits is called quantization.
+E Layer from 4 inputs to 3 neurons.
+E Weights: 4 × 3 = 12.
+E Biases: 3. Total 15.
+E In 32-bit floats that is 60 bytes.
+E A 7-billion-parameter model at 16 bits needs about 14 GB.
+F There is no value to scale.
+F Every input would count the same.
+F The neuron cannot shift its threshold.
+F Nothing is passed on.
+F The numbers stay at their random starting values.
+M All weights should start at zero.|F|Neurons would stay identical; random initialisation breaks symmetry.
+M Negative weights are normal.|T|They let an input reduce activation.
+M You can usually read a fact from one weight.|F|Behaviour is spread across many.
+A Parameter versus hyperparameter?|Parameters are learned; hyperparameters, like learning rate, are chosen.
+A What is quantization?|Storing weights with fewer bits to save memory, with some accuracy risk.
+@activation
+D Sigmoid's slope is at most 0.25 and near zero for large positive or negative z. Multiplying many such small slopes during backpropagation shrinks gradients, which is one reason ReLU became the usual hidden-layer choice.
+D A ReLU unit that always receives negative input has zero gradient and can stop learning. Variants such as leaky ReLU and GELU keep some signal. Softmax is used across a whole output layer to form probabilities.
+E z = 4.
+E Sigmoid ≈ 0.982 and its slope ≈ 0.018.
+E ReLU = 4 and its slope = 1.
+E Chain 5 sigmoid slopes at their best case: 0.25^5 ≈ 0.001.
+E Chain 5 active ReLUs: 1^5 = 1.
+F There is no sum to transform.
+F You lose the 0 to 1 squashing option.
+F You lose the zero-centred option.
+F You lose the cheap non-saturating option.
+F Later layers receive nothing.
+M ReLU is linear.|F|It bends at zero, which is enough to be non-linear.
+M Sigmoid can cause vanishing gradients.|T|Its slope is small, especially far from zero.
+M The output layer must use ReLU.|F|Choose by task: sigmoid, softmax or none for regression.
+A Why softmax for many classes?|It gives positive scores that sum to 1.
+A What if there were no activations?|The whole network would equal one linear layer.
+@forward
+D Forward propagation is just matrix multiplication plus a function, layer after layer. Processing many examples at once, a batch, turns it into larger matrix operations that GPUs do quickly.
+D During training the intermediate values are kept, because backpropagation needs them. During inference they can be discarded, which saves memory.
+E x = (1, 2). Hidden weights row 1 = (1, −1), bias 0, ReLU.
+E h1 = ReLU(1 − 2) = 0.
+E Row 2 = (0.5, 0.5), bias 0.5: h2 = ReLU(2) = 2.
+E Output weights (3, 1), bias −1.
+E y = 3×0 + 1×2 − 1 = 1.
+F There are no features to compute from.
+F Raw features are never combined.
+F The network loses its higher-level combinations.
+F No prediction is produced.
+M Forward propagation updates weights.|F|Only values are computed.
+M Layers must be computed in order.|T|Each depends on the one before.
+M Inference needs the true label.|F|Labels are needed to measure error, not to predict.
+A Why are GPUs useful?|They do many multiply-adds in parallel.
+A What is a batch?|Several examples processed together.
+@backprop
+D Backpropagation applies the chain rule from the loss backwards, reusing each intermediate result. One backward pass costs about as much as a couple of forward passes, however many weights there are.
+D For a weight from neuron i to neuron j, the gradient is (error signal at j) × (activation of i). If i was zero for an example, that weight gets no update from it.
+E One neuron, identity activation: y = w·x, with x = 2, w = 3.
+E Forward: y = 6. Target 4.
+E Loss L = (y − 4)² = 4.
+E dL/dy = 2(y − 4) = 4, and dy/dw = x = 2, so dL/dw = 8.
+E Update with rate 0.1: w = 3 − 0.8 = 2.2, giving y = 4.4. Much closer.
+F There is nothing to compute from.
+F Stored activations are missing, so local slopes cannot be found.
+F No prediction exists to compare.
+F There is no error signal to propagate.
+F Weights get no direction, so learning stops.
+M Backpropagation is the same as gradient descent.|F|It computes gradients; descent uses them.
+M The backward pass reuses forward values.|T|Local derivatives depend on them.
+M It requires testing each weight one by one.|F|All gradients come from one pass.
+A What causes exploding gradients?|Repeated multiplication by large values through many layers; clipping can help.
+A How can you check an implementation?|Compare with numerical gradients on a small network.
+@gradient
+D The update is w ← w − η∇L. The learning rate η is often changed during training, starting higher and decaying. Mini-batches give a noisy but cheap estimate of the gradient.
+D Momentum averages recent gradients to move steadily through ravines. Adam also adapts the step size for each parameter.
+E Loss L = (w − 3)², so gradient 2(w − 3). Start w = 0, rate 0.25.
+E Gradient −6, so w = 1.5.
+E Gradient −3, so w = 2.25.
+E Gradient −1.5, so w = 2.625. The gap halves each step.
+E With rate 1.1 instead, w jumps 0 → 6.6 and diverges.
+F There is no position to improve.
+F You cannot tell whether a change helped.
+F No direction is known.
+F Nothing changes, so loss stays put.
+M Gradient descent always finds the best solution.|F|It can stop in local or flat regions.
+M Too small a rate makes training slow.|T|Many steps are needed.
+M Each step must use all the data.|F|Mini-batches are standard.
+A What is an epoch?|One full pass over the training data.
+A Why shuffle data?|So batches are not biased by ordering.
+@cnn
+D A 3×3 filter has 9 weights (times input channels) reused at every position. This builds in the idea that a pattern is the same wherever it appears.
+D Output size along one side is (n − k + 2p) / s + 1 for input n, kernel k, padding p and stride s. Deeper layers see larger regions of the original image.
+E Input 28×28, kernel 3×3, no padding, stride 1.
+E Output side: 28 − 3 + 1 = 26.
+E 2×2 pooling halves it to 13×13.
+E 16 filters on a grey image: 16 × (9 + 1) = 160 parameters.
+E A dense layer from 784 pixels to 16 units needs 12,560.
+F There is nothing to analyse.
+F Local patterns are never detected.
+F Detected patterns are not recorded anywhere.
+F Maps stay large and small shifts matter more.
+F Features are found but no label is chosen.
+M Filters are designed by hand in a CNN.|F|Their values are learned.
+M Weight sharing cuts the number of parameters.|T|One filter covers the whole image.
+M CNNs only work on photographs.|F|Audio spectrograms and other grids work too.
+A What does stride do?|Sets how far the filter moves; larger stride gives smaller maps.
+A Why stack small filters?|They cover a wider area with fewer weights and more non-linearity.
+@rnn
+D The state update h_t = tanh(W x_t + U h_{t−1} + b) reuses the same weights at every step. Training unrolls the loop and backpropagates through time.
+D Because gradients are multiplied once per step, they tend to vanish or explode over long sequences. Clipping helps explosion; gated cells help vanishing.
+E Toy rule: h = 0.5·h_previous + x.
+E Inputs 4, 0, 0.
+E h1 = 4.
+E h2 = 2.
+E h3 = 1. The first input fades with every step.
+F The sequence cannot enter.
+F No memory of earlier items remains.
+F Inputs are never combined into a state.
+F The network computes but reports nothing.
+M An RNN uses different weights at each time step.|F|Weights are shared.
+M Long-range dependencies are hard for plain RNNs.|T|Gradients fade.
+M RNNs can process all steps in parallel.|F|Each step needs the previous state.
+A What is backpropagation through time?|Backpropagation over the unrolled sequence.
+A Where can RNNs still fit?|Small streaming tasks with tight memory.
+@lstm
+D The cell state is updated as c = forget × c_old + input × candidate. Because this path is mostly addition, information and gradients can survive many steps.
+D Each gate is a small layer with a sigmoid, so it outputs values between 0 and 1 based on the current input and previous output. The GRU is a simpler relative with fewer gates.
+E Old memory 5, forget gate 0.9: keeps 4.5.
+E Candidate 2, input gate 0.5: adds 1.
+E New memory 5.5.
+E Output gate 0.2 reveals 0.2 × tanh(5.5) ≈ 0.2.
+E With forget gate 0, the old 5 would be erased.
+F The gates have no basis for decisions.
+F Useless memory is never cleared.
+F Nothing new can be stored.
+F Information cannot persist across steps.
+F Memory is kept but cannot influence the output.
+M Gates are fixed switches set by the programmer.|F|They are learned and continuous.
+M The additive cell path helps gradients.|T|It avoids repeated squashing.
+M LSTMs removed the need to process in order.|F|They are still sequential.
+A LSTM versus GRU?|GRU merges parts of the memory and uses fewer parameters.
+A What does the forget gate output?|Values from 0 (erase) to 1 (keep).
+@attention
+D For each token: score = query · key / √d for every other token, softmax the scores, then take that weighted sum of values. Queries, keys and values come from three learned matrices.
+D Multiple heads do this in parallel with different projections. Text generators apply a causal mask so a position cannot see later ones.
+E Query scores for three tokens after scaling: 2, 1, 0.
+E Exponentials: 7.39, 2.72, 1.
+E Sum 11.11.
+E Weights: 0.67, 0.24, 0.09.
+E Output = 0.67·v1 + 0.24·v2 + 0.09·v3.
+F There is nothing to relate.
+F A token cannot express what it is looking for.
+F Tokens cannot advertise what they contain.
+F No weights can be computed.
+F Weights exist but there is nothing to mix.
+F Tokens stay unaware of their context.
+M Attention weights sum to one for each query.|T|They come from a softmax.
+M Attention weights fully explain a model's decision.|F|They are only one part of the computation.
+M Doubling sequence length doubles attention work.|F|Pairwise comparisons roughly quadruple it.
+A Why scale by √d?|To stop large dot products making softmax too sharp.
+A What is self-attention?|Queries, keys and values all come from the same sequence.
+@transformers
+D A block is self-attention followed by a per-position feed-forward network, each with a residual connection and normalization. Models stack many identical blocks.
+D Attention alone ignores order, so position information is added. Encoders read the whole input; decoders generate left to right; many modern language models are decoder-only.
+E Sentence of 4 tokens, vector size 8.
+E Input matrix: 4 × 8.
+E Attention computes a 4 × 4 table of weights.
+E Output is again 4 × 8, now context aware.
+E The same shape in and out is why blocks can be stacked.
+F The model has no vectors or word order.
+F Tokens cannot share information.
+F Each position gets no further processing.
+F Deep stacks become hard to train.
+F Internal vectors are never turned into predictions.
+M Transformers read one word at a time during training.|F|Positions are processed in parallel.
+M Residual connections help deep training.|T|They give signals and gradients a direct path.
+M Transformers are only for text.|F|They are used for images, audio and more.
+A What is a KV cache?|Stored keys and values that avoid recomputing earlier tokens while generating.
+A Why causal masking?|So training matches generation, where the future is unknown.

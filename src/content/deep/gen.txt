@@ -1,0 +1,253 @@
+@genai
+D A generative model learns a probability distribution over data. Training rewards it for giving high probability to real examples, for instance by guessing a hidden or next piece. Generating means sampling from that distribution piece by piece.
+D Families differ in how they sample. Language models add one token at a time. Diffusion models start from noise and remove it over many steps. Both can be steered by a prompt.
+E Training text contains “the sky is blue” 80 times and “the sky is grey” 20 times.
+E The model learns: after “the sky is”, blue ≈ 0.8 and grey ≈ 0.2.
+E Greedy choice always picks blue.
+E Sampling picks grey about one time in five.
+E Neither choice looked out of the window: the output reflects data, not today's sky.
+F There is nothing to learn from, so the model cannot produce meaningful content.
+F Parameters stay random and the output is noise.
+F No stored patterns exist to sample from.
+F The model has no direction and produces arbitrary content.
+F The user receives nothing.
+M A generative model looks up its answer in a stored database.|F|It computes outputs from learned parameters, though it can sometimes reproduce memorised text.
+M The same prompt can give different outputs.|T|Sampling adds randomness.
+M Fluent output is verified output.|F|Nothing checks facts unless you add a check.
+A How does generative differ from discriminative?|A discriminative model predicts a label from input. A generative model learns enough about the data to produce new examples.
+A Why does temperature matter?|It reshapes the probabilities: low favours the likeliest choices, high spreads them out.
+@llm
+D A large language model is mostly one repeated operation: score every possible next token given the text so far. Pretraining on huge text collections teaches grammar, facts and patterns of reasoning, all as a side effect of predicting well.
+D A raw pretrained model only continues text. Assistants are made by further training on example conversations and on feedback about which answers are better. The weights do not change while you chat.
+E Prompt: “The capital of France is”
+E The tokenizer splits it into a handful of token ids.
+E The model outputs a score for every token in its vocabulary.
+E Softmax turns scores into probabilities, say “ Paris” 0.92 and “ a” 0.03 (illustrative).
+E “ Paris” is appended, and the loop runs again until an end token.
+F The model has no input to condition on.
+F Text cannot be turned into ids, so nothing can be processed.
+F Ids stay meaningless numbers with no vector to compute with.
+F Tokens never exchange information, so context is lost.
+F There is no distribution to choose the next token from.
+F Chosen ids are never shown as readable text.
+M The model learns from your chat as you type.|F|Weights are fixed during use. Earlier turns are simply part of the input.
+M LLMs generate one token at a time.|T|Each new token is fed back in.
+M A bigger model never makes things up.|F|Size reduces some errors but does not remove them.
+A What is the difference between pretraining and fine-tuning?|Pretraining learns general language from vast text. Fine-tuning adjusts behaviour using a smaller targeted dataset.
+A Why can an LLM miss recent events?|Its knowledge stops at its training data unless text or tools supply newer facts.
+@tokens
+D The common method, byte-pair encoding, starts with characters or bytes and repeatedly merges the most frequent neighbouring pair in a training corpus. The ordered list of merges is the tokenizer. Frequent words end up as one token, rare words as several.
+D This explains odd behaviour. A model sees ids, not letters, so counting letters or reversing a word is harder than it looks. Spaces and capitals usually belong to the token, so “Cat” and “ cat” can differ.
+E Corpus: low, low, lower, lowest. Start from letters.
+E Most frequent pair is l + o. Merge to “lo”.
+E Next is lo + w. Merge to “low”.
+E “lower” is now low · e · r, and “lowest” is low · e · s · t.
+E A new word, “slow”, becomes s · low without ever being seen.
+F There are no characters to process.
+F Visually identical text could split differently, though some tokenizers skip normalization on purpose.
+F The text would fall back to single characters, making inputs far longer.
+F Pieces cannot be turned into numbers.
+F The model receives nothing.
+M One token equals one word.|F|A word can be several tokens, and punctuation has its own.
+M Some languages need more tokens for the same meaning.|T|Tokenizers reflect the text they were built from.
+M Every model shares one tokenizer.|F|Each model family has its own vocabulary.
+A Why not use one token per word?|The vocabulary would be enormous and new words would be unrepresentable.
+A Why does token count matter?|Cost, speed and the context limit are all measured in tokens.
+@embeddings
+D An embedding model is trained so that things used in similar ways, or labelled as matching, get nearby vectors. Single dimensions rarely mean anything by themselves; meaning is in relative position.
+D Cosine similarity compares direction and ignores length. If vectors are normalised to length 1, cosine, dot product and Euclidean distance rank neighbours the same way.
+E cat = (2, 1), kitten = (4, 2), truck = (1, 3).
+E cat · kitten = 2×4 + 1×2 = 10. Lengths √5 and √20. Cosine = 10/10 = 1.00.
+E cat · truck = 2×1 + 1×3 = 5. Lengths √5 and √10. Cosine = 5/7.07 = 0.71.
+E Kitten ranks closer to cat than truck does.
+E Note that cat and kitten differ in length but not in direction.
+F There is nothing to represent.
+F No vectors can be produced.
+F Items have no coordinates, so nothing can be compared.
+F Vectors exist but you cannot tell which are related.
+M Each dimension has a clear human label.|F|Dimensions are learned and usually not interpretable one by one.
+M Re-embedding is needed if you change embedding models.|T|Different models define different spaces.
+M Opposite meanings always have opposite vectors.|F|Antonyms often appear close because they are used in similar contexts.
+A What can go wrong with similarity search?|It may return topically close but wrong passages, such as the opposite policy.
+A Where are embeddings used besides search?|Recommendations, clustering, classification and as LLM inputs.
+@vectordb
+D Exact search compares the query with every vector, which grows linearly. Approximate indexes avoid most comparisons. HNSW builds a layered graph and hops toward closer neighbours; IVF groups vectors into cells and searches only the nearest cells.
+D You trade recall, latency and memory. Real systems also filter on metadata such as date or permissions, and combine vector search with keyword search.
+E 1,000,000 chunks, each a vector of 768 numbers.
+E As 32-bit floats: 768 × 4 = 3,072 bytes each.
+E About 3.1 GB for raw vectors, before the index.
+E Exact search needs a million similarity calculations per query.
+E An approximate index checks a small fraction and may miss a few true neighbours.
+F There is no content to find.
+F Chunks cannot be placed in the vector space.
+F Every query must scan all vectors.
+F There is no point to search from.
+F The application gets no passages back.
+M A vector database understands the documents.|F|It finds nearby numbers. Understanding comes from the embedding and language models.
+M Approximate search can miss the best match.|T|That is the price of speed.
+M Small collections require a vector database.|F|A few thousand vectors can simply be scanned in memory.
+A What affects retrieval quality most?|Chunking, the embedding model and clean source data, often more than the database.
+A Why store metadata?|For filtering, permissions, citations and updates.
+@prompting
+D A model sees only your text. Strong prompts give the role of the output, the audience, the source material and what done looks like. Explaining why a rule exists helps the model apply it to cases you did not list.
+D Treat prompts like code: keep test cases, change one thing at a time and read the outputs. Separate instructions from pasted data with clear markers, because pasted text can contain instructions of its own.
+E Version 1: “Summarise this.” The result has random length and focus.
+E Add audience: “for a manager who has two minutes”.
+E Add shape: “three bullets: decision needed, risk, deadline”.
+E Add a fallback: “write ‘not stated’ if the text does not say”.
+E Test on a document with no deadline to see the fallback work.
+F The model cannot tell what success looks like.
+F It fills gaps with generic guesses.
+F Format and tone vary from run to run.
+F Nothing processes the prompt.
+F Failures reach users unnoticed.
+M Longer prompts are always better.|F|Relevant detail helps; noise distracts.
+M Examples strongly influence the output's shape.|T|Models imitate them closely.
+M Saying “never be wrong” prevents errors.|F|Give sources and checks instead.
+A What is prompt injection?|Untrusted text containing instructions that the model may follow. Limit tool permissions and treat such text as data.
+A Zero-shot versus few-shot?|Zero-shot gives only instructions; few-shot adds examples.
+@context
+D The window is a fixed budget measured in tokens, shared by instructions, history, documents, tool results and the reply. Chat memory is usually the application resending earlier turns.
+D More is not always better. Irrelevant text costs money and can bury what matters. Applications trim, summarise, retrieve on demand or keep notes outside the window.
+E Window: 8,000 tokens.
+E System prompt 600, reply reserve 1,500.
+E Remaining for history and documents: 5,900.
+E A 4,000-token document leaves 1,900 for history.
+E At 300 tokens a turn, only 6 turns fit before something must be dropped.
+F Behaviour has no standing instructions.
+F The model forgets what was said earlier.
+F The model cannot use your material.
+F Nothing can be read by the model.
+F The question goes unanswered.
+M The model remembers all past chats by itself.|F|It sees only what is in the current input, unless the application adds memory.
+M The reply uses part of the window.|T|Output tokens count.
+M Filling the window always improves answers.|F|Irrelevant text can hurt.
+A How do apps handle long chats?|Summarise old turns, keep recent ones and retrieve details when needed.
+A Why place key instructions clearly?|Important text is easier to use when it is not buried.
+@rag
+D RAG has two phases. Indexing happens ahead of time: split documents into chunks, embed them, store them. Answering happens per question: embed, search, assemble a prompt, generate.
+D Most failures are retrieval failures. Chunks that are too small lose context; too large ones dilute the match. Better systems mix keyword and vector search, rerank results and tell the model to admit when the notes do not cover a question.
+E Handbook split into 200 chunks.
+E Question: “Can I carry leave into next year?”
+E Search returns chunk 41 (score 0.82) and chunk 7 (0.55), illustrative numbers.
+E Prompt = instruction + chunk 41 + chunk 7 + question.
+E The answer cites chunk 41, so a reader can check it.
+F The pipeline never starts.
+F The question cannot be compared with stored vectors.
+F There is nowhere to search.
+F The model answers from memory alone and may guess.
+F Passages are found but nothing composes an answer.
+F The work never reaches the user.
+M RAG retrains the model on your documents.|F|Weights stay the same; text is added to the prompt.
+M RAG can still hallucinate.|T|The model may misread or go beyond the passages.
+M Updating a document requires retraining.|F|Re-index the changed chunks.
+A How do you evaluate RAG?|Check separately whether the right passages were retrieved and whether the answer is supported by them.
+A Why enforce permissions at retrieval?|So users never receive passages they are not allowed to read.
+@finetune
+D Fine-tuning continues training on your examples, moving the weights. LoRA freezes the original weights and trains small matrices added to some layers, which is much cheaper and easy to swap.
+D Try prompting and retrieval first. Fine-tune when you need consistent behaviour that examples in a prompt cannot deliver, and only with an evaluation set ready before training.
+E Task: label support tickets as billing, bug or other.
+E Baseline prompt scores 82 of 100 held-out tickets (made-up figures).
+E Train on 2,000 reviewed examples, not including those 100.
+E Tuned model scores 93 of 100.
+E Check an old general task too, to see that nothing important got worse.
+F There is no starting point; you would train from scratch.
+F The model has nothing new to imitate.
+F Weights never change.
+F You have no adapted model to use.
+F You cannot tell whether it helped or harmed.
+M Fine-tuning is the best way to add daily prices.|F|Changing facts belong in retrieval or tools.
+M Bad examples teach bad behaviour.|T|The model copies what it is shown.
+M Fine-tuning guarantees correct output.|F|It shifts probabilities only.
+A What is overfitting here?|Copying the training examples closely while doing worse on new inputs.
+A When is prompting enough?|When instructions and a few examples already meet your pass mark.
+@hallucination
+D A language model is optimised to produce plausible continuations. When it has weak knowledge, a fluent guess often scores as plausible as the truth. Exact names, numbers, quotes and citations are especially risky.
+D Reduce risk in layers: supply sources, ask for quotes from them, allow “I don't know”, verify with code or people, and limit what an unverified answer can trigger.
+E Ask: “Summarise the 1887 treaty of a town that never signed one.”
+E The question assumes something false.
+E A weak answer invents dates and signatories.
+E A better answer says it knows of no such treaty.
+E Your check: find a primary source before repeating either.
+F No trigger exists for a claim.
+F The model would give no continuation at all.
+F No claim is made to check.
+F The model must rely on memory alone.
+F False claims reach decisions unchallenged.
+M Hallucinations only happen with silly questions.|F|They occur on ordinary ones too, especially on details.
+M Asking for sources can produce invented sources.|T|Open and check them.
+M Confidence in the wording shows accuracy.|F|Tone is not evidence.
+A Why can't it be fully removed?|The model produces likely text and has no built-in guarantee of truth.
+A How would you test for it?|Use questions with known answers, including unanswerable ones.
+@multimodal
+D Images are typically cut into patches and audio into short frames, each encoded as a vector. The model then attends across these and text tokens together.
+D Resolution matters. Small print, dense tables and exact counts are common failure points, so crop or zoom important regions and confirm critical values.
+E A photo of a receipt is sent with “What is the total?”
+E The image is resized and cut into patches.
+E Patch vectors and question tokens enter the model.
+E It answers “₹ 482” (example).
+E For accounting, a rule checks that the line items add up to that total.
+F There is nothing beyond text to interpret.
+F Pixels or sound cannot be turned into vectors.
+F The model does not know what you want to learn about the media.
+F The inputs are never related to each other.
+F Nothing comes back.
+M The model sees images exactly as you do.|F|It sees encoded patches and can miss details.
+M Images use up context.|T|They are converted into many tokens or vectors.
+M Text inside images is always read correctly.|F|Blur, angle and handwriting cause errors.
+A Name a useful application.|Describing scenes for blind users, or reading forms.
+A How do you reduce errors?|Use clear images, crop, and verify important values.
+@agents
+D An agent is a loop around a model. Each turn the model sees the goal and history, then either requests a tool or gives a final answer. The program, not the model, executes actions and enforces limits.
+D Reliability drops as steps multiply: at 95% per step, ten independent steps succeed about 60% of the time. Good agents check their work, use narrow tools, ask before risky actions and can be interrupted.
+E Goal: “Why is the test failing?”
+E Turn 1: call run_tests. Result: one assertion error in price.py.
+E Turn 2: call read_file on price.py. It rounds before adding tax.
+E Turn 3: propose a fix and ask before editing.
+E Turn 4: run tests again, then report what changed.
+F The agent has nothing to work toward.
+F Actions become random with no sense of progress.
+F It cannot act and can only talk.
+F Requests are made but nothing happens.
+F The model is blind to results and may invent them.
+F Work is done but the user is never told.
+M The model itself runs code on your machine.|F|Your software executes requests, and can refuse them.
+M Step limits are a useful safeguard.|T|They stop loops and runaway cost.
+M More tools always make an agent better.|F|Overlapping tools cause confusion.
+A What should need human approval?|Irreversible or external actions: deleting, paying, sending.
+A Why is tool output a risk?|It can contain injected instructions; treat it as data.
+@mcp
+D MCP separates the AI application from integrations. The host runs a client per server. Messages use JSON-RPC, over standard input and output for local servers or HTTP for remote ones.
+D Servers offer three things: tools the model can call, resources to read and prompt templates. A connection starts with initialization, where both sides state what they support.
+E The host starts a local “notes” server.
+E initialize: versions and capabilities are exchanged.
+E tools/list returns search_notes with its input schema.
+E The model asks for it; the client sends tools/call with {"q": "budget"}.
+E The server returns matching notes, which go into the context.
+F No user-facing app exists to use the server.
+F The host cannot speak the protocol to the server.
+F The host has no tools or data beyond its built-ins.
+F Tools have nothing real to act on.
+M MCP is a language model.|F|It is a protocol for connecting apps to tools and data.
+M One server can serve different compatible apps.|T|That is the point of a standard.
+M Installing any server is harmless.|F|It may run code or read data with your permissions.
+A MCP versus tool calling?|Tool calling is how a model asks for an action; MCP standardises how tools are offered and reached.
+A What is a resource?|Readable data a server exposes, such as a file or record.
+@tool-calling
+D You send tool definitions with a JSON Schema for arguments. The model may answer with a tool name and arguments instead of prose. You execute, return the result, and the model continues.
+D Treat arguments as untrusted input: validate types and ranges, check the user's permissions, and make retries safe for actions such as payments.
+E Tool: get_order(order_id: integer).
+E User: “Where is order 5521?”
+E Model returns get_order with {"order_id": 5521}.
+E Code checks the order belongs to this user, then looks it up.
+E Result {"status": "shipped"} becomes “Your order has shipped.”
+F There is nothing to act on.
+F The model does not know any tool exists.
+F No decision is made about calling one.
+F The request is never carried out.
+F The raw result is not explained to the user.
+M The model may produce wrong arguments.|T|Always validate.
+M Tool results are automatically trusted and safe.|F|They can be wrong or contain injected text.
+M The model executes the function itself.|F|Your application does.
+A What makes a good tool description?|What it does, when to use it, and what each parameter means.
+A How do you handle errors?|Return a clear error message so the model can correct or report it.

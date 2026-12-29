@@ -1,0 +1,121 @@
+@what-is-ai
+D AI covers several approaches. Symbolic AI manipulates rules and searches possibilities. Machine learning fits a model to data. Deep learning is machine learning with many-layered neural networks. Real products often mix them with ordinary code.
+D What counts as AI shifts over time: route planning once seemed remarkable and now feels routine. Judge a system by what it was measured to do, not by its label.
+E Task: sort email into spam and not spam.
+E Rule approach: flag messages containing “free prize”.
+E Spammers write “fr3e pr1ze”, and the rule misses it.
+E Learning approach: train on thousands of labelled emails.
+E The model weighs many clues together, and can be retrained as spam changes.
+F There is nothing to make a decision about.
+F Input arrives but nothing interprets it.
+F Analysis happens but nothing is produced.
+F Mistakes repeat forever because nobody learns of them.
+M All AI learns from data.|F|Rule-based and search systems do not.
+M AI systems can be confidently wrong.|T|Outputs are not guarantees.
+M AI must work like a human brain.|F|Most methods are quite different.
+A AI versus machine learning?|Machine learning is one way to build AI, by learning from data.
+A When should you not use AI?|When a simple exact rule solves the problem reliably.
+@ai-types
+D Narrow AI is measured task by task. Recent large models handle many tasks, which blurs the old line, yet they still fail in ways a capable person would not.
+D There is no agreed test for general AI, so claims about timelines are opinions. Separate what is demonstrated, what is projected and what is imagined.
+E Claim: “Our AI understands medicine.”
+E Ask which task: answering exam questions.
+E Ask the data: were the questions seen in training?
+E Ask the setting: were real patients involved?
+E Rewrite it: “scored X on a written exam”, a much narrower claim.
+F There is no foundation of demonstrated ability to widen.
+F Every task needs its own separate system.
+F The open debate about flexibility has no subject.
+F Nothing changes in today's products, since this is hypothetical.
+M Superintelligence exists today.|F|It is hypothetical.
+M A system can be superhuman at one task and poor at others.|T|Narrow systems often are.
+M Passing one exam proves general intelligence.|F|It shows performance on that exam.
+A Why is “general” hard to define?|People disagree on which abilities and what level count.
+A What should a product claim state?|The task, how it was measured and its limits.
+@rules
+D A rule engine repeats a cycle: find rules whose conditions match the facts, choose one, fire it. Forward chaining goes from facts to conclusions; backward chaining starts from a goal and looks for facts that would prove it.
+D When several rules match, the engine needs a conflict strategy such as priority or specificity. This is where large rule bases become hard to predict.
+E Facts: age = 16, has_consent = true.
+E Rule 1: if age < 18 then minor.
+E Rule 2: if minor and has_consent then may_join.
+E Rule 1 fires, adding “minor”.
+E Rule 2 now matches and fires: may_join.
+F No rule has anything to test.
+F There is no knowledge to apply.
+F Conditions are never compared with facts.
+F Matches are found but nothing happens.
+M Rules learn on their own from mistakes.|F|A person must edit them.
+M Rule order or priority can change the result.|T|Conflicts need a policy.
+M Rule systems cannot explain decisions.|F|The fired rules are the explanation.
+A When do rules beat learning?|When policy is explicit, must be auditable and changes by decision.
+A What is a conflict set?|All rules that currently match.
+@intelligent-agents
+D Agents range from simple reflex (react to the current input), to model-based (keep a picture of the world), goal-based (plan toward a target) and utility-based (weigh how good outcomes are).
+D The environment shapes difficulty: can the agent see everything, is it predictable, does it change while the agent thinks?
+E A robot vacuum senses a wall ahead.
+E Reflex: turn right.
+E Model-based: it remembers the left side is already clean.
+E Goal-based: it plans a route to the uncleaned room.
+E Utility-based: it weighs that room against its low battery and charges first.
+F There is nothing to sense or affect.
+F The agent acts blind.
+F Observations never turn into choices.
+F Decisions have no effect.
+M An agent must use machine learning.|F|A thermostat is a simple agent.
+M Partial observation makes tasks harder.|T|The agent must infer what it cannot see.
+M A goal automatically guarantees safe behaviour.|F|Poorly chosen goals cause side effects.
+A What is a utility function?|A score of how desirable a situation is.
+A Why keep an internal model?|To act sensibly when the current view is incomplete.
+@search
+D A search problem has a start, actions, a goal test and step costs. Uniform-cost search expands the cheapest path so far. A* adds a heuristic estimate of the remaining cost.
+D A* gives optimal paths when the heuristic never overestimates (with suitable consistency for graph search). Manhattan distance is such an estimate on a 4-way grid with unit steps.
+E Cell A has travelled 3 moves, estimated 6 more: f = 9.
+E Cell B has travelled 5 moves, estimated 2 more: f = 7.
+E A* expands B first although it is farther from the start.
+E BFS would expand A first, as it is shallower.
+E The better estimate saves exploring irrelevant cells.
+F The search has nowhere to begin.
+F There is nothing to choose next.
+F No new states are discovered.
+F The search can loop forever.
+F Success is never recognised or returned.
+M DFS always finds the shortest path.|F|It follows one branch deeply first.
+M A good heuristic can cut the states explored.|T|It guides the search toward the goal.
+M Memory never limits search.|F|BFS and A* can store huge frontiers.
+A What is an admissible heuristic?|One that never overestimates the remaining cost.
+A When use DFS?|When memory is tight and any solution will do.
+@knowledge
+D Common forms are logic statements, triples in a graph, frames or classes, and rules. Each trades expressiveness against how quickly questions can be answered.
+D A frequent hazard is the closed-world assumption: treating anything not recorded as false. Databases often do this; many knowledge graphs should not.
+E Fact: parent(Meera, Ravi).
+E Fact: parent(Ravi, Anu).
+E Rule: grandparent(X, Z) if parent(X, Y) and parent(Y, Z).
+E Query: grandparent(?, Anu).
+E Answer: Meera, derived, though never stored.
+F There is nothing to describe.
+F Entities are unconnected.
+F Only stored facts can be returned.
+F Knowledge cannot be asked for.
+M Every true fact is in a knowledge base.|F|They are always incomplete.
+M Rules can derive facts that were never stored.|T|That is inference.
+M Graphs and embeddings are the same thing.|F|One is explicit symbols, the other learned numbers.
+A What is an ontology?|A shared definition of concepts and their relations.
+A Why combine with language models?|To ground answers in explicit, checkable facts.
+@expert
+D An expert system separates knowledge (rules) from the engine that applies them, so experts can change rules without rewriting the engine. Some attach certainty factors to express confidence.
+D Their decline taught a lasting lesson: collecting and maintaining expert knowledge was the bottleneck. Rule engines still run widely in business software.
+E User reports: printer offline, cable connected.
+E Rule A: offline and no cable → reconnect. Does not match.
+E Rule B: offline and cable → restart print service. Matches.
+E Advice given: restart the service.
+E “Why?” shows rule B and the two facts.
+F No facts arrive.
+F The engine has nothing to apply.
+F Rules sit unused.
+F Users must trust advice blindly.
+F The session ends with no recommendation.
+M Expert systems learn automatically from data.|F|Classic ones use hand-entered rules.
+M They can explain their conclusions.|T|By listing the rules used.
+M They handle any new situation.|F|Unwritten cases fail.
+A What was the knowledge acquisition bottleneck?|The difficulty of turning expert judgement into rules.
+A Where do the ideas survive?|Business rule engines and decision support.

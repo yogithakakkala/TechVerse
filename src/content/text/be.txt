@@ -1,0 +1,706 @@
+@internet
+W Computers on different networks need a shared way to reach each other.
+H Understanding any online application.
+L Delivery takes time and can fail; data crosses networks you do not control.
+N Your device|Creates requests.
+N Home router|Local gateway.
+N DNS resolver|Name to IP address.
+N Internet routers|Forward packets.
+N Server|The destination.
+S 0>2|Look up the name|DNS returns an IP address.
+S 0>1|Send packets|Data is split into packets.
+S 1>3|Route|Each router picks the next hop.
+S 3>4|Arrive|TCP or QUIC reassembles and resends lost data.
+S 4>0|Reply|The response travels back as packets too, maybe by another route.
+U Web browsing|Pages and apps.
+U Video calls|Real-time packets.
+U Email|Store and forward.
+X $ nslookup example.com
+X $ ping example.com
+V The web
+C What|The network of networks|Pages and apps on it
+C Protocols|IP, TCP, UDP|HTTP
+C Includes|Email, games and more|Websites
+Q DNS does?|Turns names into IP addresses|Encrypts pages|Stores websites|It is the directory.
+Q Data travels as?|Packets|One whole file always|Sound|Split and reassembled.
+Q Who resends lost data in TCP?|The sender|The screen|DNS|Reliability is built in.
+P Trace a visit.
+T Write the steps for opening a site.
+T Mark where DNS occurs.
+T Say what happens if a packet is lost.
+@client-server
+W Sharing data is easier when one program holds it and many ask for it.
+H Web, mobile and most business systems.
+L The server can become a bottleneck or single point of failure.
+N Client|Browser or app.
+N Network|Carries messages.
+N Server|Handles requests.
+N Database|Keeps data.
+S 0>1|Request|The client asks.
+S 1>2|Deliver|The server receives it.
+S 2>3|Read or write|It uses stored data.
+S 3>2|Result|Data returns.
+S 2>0|Respond|The client shows it.
+U Websites|Browser and web server.
+U Mobile apps|App and API.
+U Games|Shared world state.
+V Peer to peer
+C Roles|Distinct|Peers do both
+C Control|Central|Distributed
+C Example|Web app|File sharing
+Q Who starts the exchange in basic HTTP?|The client|The server|The database|Request then response.
+Q Why check input on the server?|Clients can be altered|Browsers cannot check|It is faster|Never trust the client.
+Q Can one server serve many clients?|Yes|No|Only two|That is the point.
+P Map an app.
+T Choose a shopping app.
+T List two requests.
+T Say where data lives.
+@http
+W Browsers and servers need a common message format.
+H Web pages and most APIs.
+L Stateless by design, and plain HTTP can be read or altered in transit.
+N Client|Sends a request.
+N TLS|Encrypts for HTTPS.
+N Server|Parses method, path, headers.
+N Resource|What was asked for.
+S 0>1|Handshake|TLS agrees keys and checks the certificate.
+S 1>2|Send request|Method, path, headers and optional body.
+S 2>3|Find|The server handles the path.
+S 3>2|Produce|A representation is built.
+S 2>0|Response|Status, headers and body.
+U Websites|Every page load.
+U APIs|JSON over HTTPS.
+U Downloads|Files.
+X GET /books/1 HTTP/1.1
+X Host: api.example.com
+X
+X HTTP/1.1 200 OK
+X Content-Type: application/json
+V HTTPS
+C Encrypted|No (HTTP)|Yes
+C Server identity|Unverified|Certificate
+C Default port|80|443
+Q 404 means?|The resource was not found|Success|Server crashed|A client-side error code.
+Q HTTPS hides?|Contents in transit|Everything about which server you use|Data from the server|The server still reads it.
+Q Stateless means?|Each request stands on its own|No data exists|Servers cannot store|State is sent or looked up.
+P Read real messages.
+T Send requests in the API lab.
+T Get a 200, 401 and 404.
+T Explain each.
+@apis
+W Programs need to use each other's functions without knowing their insides.
+H Whenever software must share data or actions.
+L You depend on the provider; changes, limits and outages affect you.
+N Your program|The caller.
+N Contract|Allowed requests and replies.
+N API server|Implements it.
+N Data or service|Behind the interface.
+S 0>1|Follow the contract|Build a valid request.
+S 1>2|Call|It reaches the server.
+S 2>3|Do the work|Validate, then act.
+S 3>2|Result|Data or an error.
+S 2>0|Reply|A predictable format returns.
+U Payments|Charge a card.
+U Maps|Show locations.
+U Weather|Fetch forecasts.
+X const r = await fetch('/books/1');
+X if (!r.ok) throw new Error(r.status);
+X const book = await r.json();
+V User interface
+C Used by|Programs|People
+C Format|Data|Screens
+C Stability|Versioned contract|May redesign often
+Q An API is?|A defined way for programs to talk|A database|A screen|The contract matters.
+Q Check what before using a response?|The status|The font|The CPU|Errors need handling.
+Q API keys should be?|Kept secret on the server|Put in public pages|Shared freely|Keys grant access.
+P Design an API.
+T Pick a to-do app.
+T List four operations.
+T Give one error case.
+@rest
+W A consistent style makes APIs predictable.
+H Resource-oriented web services.
+L Can need several calls or over-fetch data; style rules are applied unevenly.
+N Client|Uses methods.
+N URL|Names a resource.
+N Server|Handles it.
+N Representation|Often JSON.
+S 0>1|Name the thing|/books/7 identifies a book.
+S 0>2|Choose a method|GET, POST, PUT, PATCH or DELETE.
+S 2>3|Act|Read or change the resource.
+S 3>0|Return|JSON plus a fitting status code.
+U Public APIs|Widely used.
+U Mobile backends|CRUD.
+U Services|Internal calls.
+X GET    /books       list
+X POST   /books       create
+X PUT    /books/7     replace
+X DELETE /books/7     remove
+V GraphQL
+C Endpoints|Many resources|Usually one
+C Data shape|Server decides|Client chooses
+C HTTP caching|Simple|Needs extra care
+Q Which creates a new book?|POST /books|GET /books|DELETE /books|POST to the collection.
+Q GET should?|Not change data|Delete items|Require a body|It is safe.
+Q PUT is?|Idempotent|Random|Only for login|Repeating gives the same state.
+P Practice in the lab.
+T Create a book.
+T Update it.
+T Delete it and request it again.
+@authn
+W A system must know who is asking before trusting them.
+H Any private data or action.
+L Passwords get reused and stolen; add multi-factor methods.
+N User|Claims an identity.
+N Credentials|Password, passkey or code.
+N Server|Verifies.
+N User store|Salted password hashes.
+N Session or token|Remembers the result.
+S 0>1|Present proof|Sent over HTTPS.
+S 1>2|Receive|The server checks it.
+S 2>3|Compare|Hash the password and compare.
+S 2>4|Issue|Create a session or token.
+S 4>0|Use it|Later requests carry it.
+U Logins|Web and apps.
+U Passkeys|Phishing-resistant sign-in.
+U Services|API keys and certificates.
+X ok = bcrypt.checkpw(password, stored_hash)
+V Authorization
+C Question|Who are you?|What may you do?
+C Order|First|After
+C Failure code|Usually 401|Usually 403
+Q Passwords should be stored as?|Salted slow hashes|Plain text|Reversible text|Theft must not reveal them.
+Q MFA adds?|A second kind of proof|A longer username|Faster logins|Harder to steal both.
+Q Status for missing or bad credentials?|401|200|301|Unauthenticated.
+P Design a login.
+T List what is stored.
+T Handle wrong passwords.
+T Add a second factor.
+@authz
+W Knowing who someone is does not say what they may do.
+H Every protected action.
+L Rules grow complex and missing checks are a common vulnerability.
+N Identity|Who is asking.
+N Action|What they want.
+N Policy|Roles and rules.
+N Decision|Allow or deny.
+N Resource|The protected thing.
+S 0>2|Identify|Authentication has already happened.
+S 1>2|Ask|Can this user delete this record?
+S 2>3|Evaluate|Check role, ownership and context.
+S 3>4|Enforce|Only then act, on the server.
+U Admin panels|Role checks.
+U Documents|Owner and sharing.
+U Cloud|Access policies.
+X if post.owner_id != user.id and not user.is_admin:
+X     return 403
+V Authentication
+C Checks|Permission|Identity
+C Failure|403 Forbidden|401 Unauthorized
+C Changes|Per resource|Per login
+Q Hiding a button is enough?|No, the server must check|Yes|Only on phones|Requests can be forged.
+Q Least privilege means?|Give only needed access|Give admin to all|Remove logins|Limits damage.
+Q RBAC grants by?|Role|Screen size|Random draw|Role-based access.
+P Write a policy.
+T Define two roles.
+T List allowed actions.
+T Add an owner rule.
+@jwt
+W Services want to verify claims without looking up a session every time.
+H Short-lived access tokens between services or for APIs.
+L The payload is readable by anyone holding the token, and it is hard to revoke before expiry.
+N Header|Algorithm and type.
+N Payload|Claims such as subject and expiry.
+N Signature|Proves integrity.
+N Client|Holds the token.
+N Server|Verifies it.
+S 0>2|Encode|Header and payload are base64url.
+S 1>2|Sign|A key signs both.
+S 2>3|Issue|The client receives the token.
+S 3>4|Send|Authorization: Bearer token.
+S 4>4|Verify|Check signature, algorithm and expiry.
+U API access|Bearer tokens.
+U Single sign-on|ID tokens.
+U Services|Pass identity.
+X jwt.verify(token, key, { algorithms: ['HS256'] });
+V Server session
+C State|In the token|On the server
+C Revoking|Hard before expiry|Delete the session
+C Size|Larger|Small id
+Q Is the payload encrypted by default?|No, only signed|Yes|Twice|Anyone can decode it.
+Q Changing the payload causes?|Signature check to fail|Nothing|Automatic re-signing|Integrity protection.
+Q Important claim for safety?|Expiry|Colour|Font|Limits misuse.
+P Tamper with a token.
+T Issue one in the lab.
+T Change the role.
+T Explain the result.
+@middleware
+W Logging, authentication and parsing would otherwise be repeated in every handler.
+H Cross-cutting concerns in web servers.
+L Order matters and hidden chains are harder to debug.
+N Request|Incoming.
+N Logger|Records it.
+N Auth check|May reject.
+N Handler|Business logic.
+N Response|Sent back.
+S 0>1|Enter|The first function runs.
+S 1>2|next()|Control passes on.
+S 2>3|Allow|Only valid requests reach the handler.
+S 3>4|Respond|The handler replies.
+U Logging|Trace requests.
+U Security|Headers and auth.
+U Parsing|JSON bodies.
+X app.use((req, res, next) => {
+X   console.log(req.method, req.url);
+X   next();
+X });
+V Route handler
+C Scope|Many routes|One route
+C Job|Shared steps|Specific logic
+C Ends request|Sometimes|Usually
+Q Forgetting next() and not replying?|The request hangs|It speeds up|It skips auth|Nothing passes control.
+Q Why does order matter?|They run in the order added|It does not|Alphabetical order|Auth must precede handlers.
+Q Can middleware reject?|Yes, by responding|No|Only the database can|It can end the chain.
+P Order a chain.
+T Name three middlewares.
+T Order them.
+T Explain the order.
+@node
+W JavaScript once ran mostly in browsers. Node runs it on servers and tools.
+H I/O-heavy servers, scripts and build tools.
+L CPU-heavy work blocks the event loop unless moved to workers.
+N Your code|JavaScript.
+N V8 engine|Executes it.
+N Event loop|Schedules callbacks.
+N System I/O|Network and files.
+S 0>1|Run|V8 compiles and executes.
+S 1>3|Start I/O|A read or request begins without blocking.
+S 3>2|Complete|Its result is queued.
+S 2>0|Callback|The loop resumes your code.
+U APIs|Web servers.
+U Tooling|Bundlers and CLIs.
+U Real time|Chat servers.
+X import { readFile } from 'node:fs/promises';
+X const text = await readFile('a.txt', 'utf8');
+V Browser JavaScript
+C DOM|No|Yes
+C Files|Direct access|Restricted
+C Runs on|Server or machine|Web page
+Q Node is?|A runtime|A language|A database|It runs JavaScript.
+Q A long loop in the main thread?|Delays other requests|Runs in parallel|Is ignored|One thread runs your JS.
+Q I/O in Node is mostly?|Non-blocking|Always blocking|Manual|The event loop handles it.
+P Predict output order.
+T Write a log, a timeout and a log.
+T Guess the order.
+T Explain the event loop's role.
+@express
+W Node's raw HTTP module is verbose for routing.
+H Small to medium web APIs.
+L Few built-in conventions; validation and structure are up to you.
+N Request|Arrives.
+N Middleware|Runs first.
+N Router|Matches method and path.
+N Handler|Your function.
+N Response|Result.
+S 0>1|Receive|Express gets the request.
+S 1>2|Pass on|Middleware calls next.
+S 2>3|Match|The right route is chosen.
+S 3>4|Reply|The handler sends JSON.
+U REST APIs|Common use.
+U Prototypes|Quick servers.
+U Backends|For web apps.
+X const app = express();
+X app.use(express.json());
+X app.get('/books/:id', (req, res) => {
+X   res.json({ id: req.params.id });
+X });
+X app.listen(3000);
+V Fastify
+C Style|Minimal middleware|Plugin based
+C Validation|Add a library|Schema built in
+C Popularity|Very wide|Smaller, growing
+Q :id in a route is?|A path parameter|A comment|A port|Read from req.params.
+Q express.json() does?|Parses JSON bodies|Creates a database|Signs tokens|Fills req.body.
+Q Express runs on?|Node.js|The browser only|SQL|It is a Node framework.
+P Write three routes.
+T List books.
+T Add a book.
+T Return 404 when missing.
+@websockets
+W HTTP request and response is awkward for constant two-way updates.
+H Chat, live dashboards, multiplayer and collaboration.
+L Long-lived connections use server resources and need reconnect logic.
+N Client|Opens it.
+N HTTP upgrade|Switches protocol.
+N Open connection|Stays up.
+N Server|Sends any time.
+S 0>1|Ask to upgrade|An HTTP request with Upgrade header.
+S 1>2|101 Switching|The connection changes protocol.
+S 0>3|Client message|Frames go up.
+S 3>0|Server push|No request needed.
+U Chat|Instant delivery.
+U Trading|Live prices.
+U Editors|Shared cursors.
+X const ws = new WebSocket('wss://example.com');
+X ws.onmessage = e => console.log(e.data);
+X ws.onopen = () => ws.send('hi');
+V HTTP polling
+C Direction|Both, any time|Client asks
+C Latency|Low|Up to the interval
+C Overhead|Small per message|Headers each time
+Q How does it start?|As an HTTP upgrade|As email|As SQL|Then frames flow.
+Q Can the server send first?|Yes, once connected|Never|Only after the client asks|Either side can send at any time.
+Q wss means?|WebSocket over TLS|Slow socket|A database|Encrypted.
+P Design a chat.
+T List message types.
+T Plan reconnection.
+T Say what happens offline.
+@servers
+W One process cannot reliably serve large traffic alone.
+H Planning production systems.
+L Every added part brings cost and failure modes.
+N Client|User traffic.
+N Reverse proxy|TLS and routing.
+N App servers|Run the logic.
+N Cache|Fast copies.
+N Database|Source of truth.
+S 0>1|Arrive|Traffic hits the proxy.
+S 1>2|Forward|A server is chosen.
+S 2>3|Check cache|Skip slow work if possible.
+S 2>4|Query|On a miss, ask the database.
+S 2>0|Respond|The result returns.
+U Web apps|Scale out.
+U APIs|Rate limiting at the edge.
+U Media|CDNs.
+V Single server
+C Failure|Can survive some losses|Takes all down
+C Scaling|Add instances|Bigger machine
+C Complexity|Higher|Low
+Q A cache helps by?|Avoiding repeated slow work|Encrypting disks|Writing code|Reuse results.
+Q Stateless app servers?|Are easy to add more of|Cannot respond|Need no network|No local session.
+Q Source of truth is?|The database|The cache|The proxy|Caches can be stale.
+P Sketch a design.
+T Draw the parts.
+T Mark a failure point.
+T Add a fix.
+@sql-nosql
+W Different data shapes and access patterns suit different stores.
+H When choosing storage for a new system.
+L NoSQL is many different designs; neither family is best for everything.
+N Data shape|Tables, documents, pairs, graphs.
+N Access pattern|How you query.
+N SQL store|Fixed schema, joins.
+N NoSQL store|Flexible models.
+S 0>1|Study needs|List the queries first.
+S 1>2|Relations|Joins and transactions favour SQL.
+S 1>3|Simple lookups|Huge key lookups or flexible documents can favour NoSQL.
+S 0>3|Varied shape|Documents allow differing fields.
+U Banking|Relational.
+U Sessions|Key-value.
+U Catalogs|Documents.
+X SELECT name FROM users WHERE id = 7;
+X db.users.findOne({ _id: 7 })
+V NoSQL
+C Schema|Declared (SQL)|Flexible
+C Joins|Built in|Limited or app side
+C Scaling|Often up, can shard|Often built to shard
+Q What is true about transactions in NoSQL stores?|Many support them|None do|Only graph stores do|Support varies by product.
+Q Start the choice with?|Your data and queries|Popularity|Logo colour|Fit matters.
+Q A key-value store is good for?|Fast lookup by key|Complex joins|Ad hoc reports|Simple access.
+P Pick a store.
+T Describe your app's data.
+T List three queries.
+T Choose and justify.
+@relational
+W Early databases tied programs to storage layout. The relational model separates them.
+H Structured data with relationships and integrity rules.
+L Schema changes need care and very large write loads are harder to spread.
+N Tables|Rows and columns.
+N Keys|Link rows.
+N SQL query|What you want.
+N Planner|Chooses how.
+N Result|Rows.
+S 2>3|Ask|SQL states the result, not the steps.
+S 3>0|Plan|The database picks scans or indexes.
+S 1>0|Join|Matching keys connect tables.
+S 0>4|Return|Rows come back.
+U Orders|Customers and items.
+U Finance|Exact records.
+U CMS|Posts and authors.
+X SELECT u.name, o.total
+X FROM users u
+X JOIN orders o ON o.user_id = u.id;
+V Spreadsheet
+C Rules|Enforced constraints|Mostly none
+C Users|Many at once, safely|Limited
+C Size|Very large|Modest
+Q SQL is?|A query language|A database brand|An OS|It is declarative.
+Q A join does?|Combines rows from tables by a condition|Deletes tables|Encrypts data|Usually via keys.
+Q Constraints protect?|Data validity|Screen size|Network speed|Rules are enforced.
+P Query the lab.
+T Filter users by city.
+T Sort orders.
+T Count rows.
+@mongodb
+W Application objects are often nested, which tables split apart.
+H Document-shaped data with evolving fields.
+L Duplicated data can drift; joins are less central.
+N Application|Sends queries.
+N Driver|Talks to the server.
+N Collection|Group of documents.
+N Document|JSON-like record.
+N Index|Speeds lookups.
+S 0>1|Call|insertOne or find.
+S 1>2|Target|A collection is chosen.
+S 2>4|Look up|An index narrows the search.
+S 4>3|Fetch|Matching documents are read.
+S 3>0|Return|Objects reach the app.
+U Catalogs|Varied attributes.
+U Content|Articles.
+U Events|Logs.
+X db.books.insertOne({ title: "Dune",
+X   tags: ["sci-fi"], stock: 3 })
+X db.books.find({ stock: { $gt: 0 } })
+V PostgreSQL
+C Model|Documents|Tables, plus JSON
+C Schema|Flexible, can validate|Declared
+C Joins|$lookup|Core feature
+Q A collection holds?|Documents|Tables of tables|Only numbers|It is a group of documents, a bit like a table.
+Q Flexible schema means?|Documents in one collection can have different fields|You never need to plan your data|You cannot run queries|Fields can differ, but you should still plan around how data is read.
+Q Embed data when?|It is usually read together|Never|It is huge and unbounded|Fewer lookups.
+P Model a blog.
+T Write a post document.
+T Decide whether to embed comments.
+T Name one index.
+@postgres
+W Teams want a reliable, standards-minded database without licence fees.
+H General purpose applications, from small to large.
+L Needs tuning and maintenance at scale; write scaling across servers takes extra work.
+N Client|Sends SQL.
+N Server process|One per connection.
+N Planner|Chooses a plan.
+N Storage|Tables and indexes.
+N Write-ahead log|Durability.
+S 0>1|Connect|Each client gets a backend.
+S 1>2|Parse and plan|Estimate costs.
+S 2>3|Execute|Read or change pages.
+S 3>4|Log|Changes are logged before commit is confirmed.
+S 1>0|Reply|Rows return.
+U Web apps|Primary store.
+U Analytics|Moderate scale.
+U Geo data|PostGIS.
+X CREATE TABLE users (
+X   id serial PRIMARY KEY,
+X   email text UNIQUE NOT NULL
+X );
+V MySQL
+C Licence|Permissive|GPL or commercial
+C Extensions|Rich|Fewer
+C Both|Relational SQL|Relational SQL
+Q The write-ahead log gives?|Recovery after crashes|Prettier output|Smaller tables|Changes are replayable.
+Q UNIQUE does?|Blocks duplicate values|Sorts rows|Encrypts|A constraint.
+Q PostgreSQL also supports?|JSON columns|Only text|No indexes|jsonb.
+P Design a schema.
+T Two tables for a library.
+T Add keys.
+T Add one constraint.
+@tables
+W Repeating the same facts in one big sheet causes errors.
+H Modelling any relational data.
+L Many-to-many needs an extra table and joins add cost.
+N Users|One row per person.
+N Orders|Each belongs to a user.
+N Order items|Junction table.
+N Products|Things sold.
+S 0>1|One to many|A user has many orders.
+S 1>2|Lines|An order has many items.
+S 3>2|Many to many|Orders and products link here.
+S 2>3|Look up|Join to get product details.
+U Shops|Orders.
+U Schools|Students and courses.
+U Social|Follows.
+X CREATE TABLE enrolments (
+X   student_id int REFERENCES students,
+X   course_id int REFERENCES courses,
+X   PRIMARY KEY (student_id, course_id));
+V Documents
+C Links|By keys|Often nested
+C Duplication|Low|Common
+C Many to many|Junction table|Arrays of ids
+Q Many-to-many needs?|A junction table|One column|No keys|It pairs ids.
+Q A row represents?|One record|A column type|A database|One instance.
+Q One-to-many example?|A user and their orders|Two unrelated lists|A single cell|One side has many.
+P Model a library.
+T List tables.
+T Draw relationships.
+T Add a junction if needed.
+@keys
+W Rows need an identity, and links must point to something real.
+H Every relational table.
+L Natural keys can change; foreign keys add checks on writes.
+N users.id|Primary key.
+N orders.id|Primary key.
+N orders.user_id|Foreign key.
+N Constraint|Enforced by the database.
+S 0>0|Identify|Each user id is unique and not null.
+S 2>0|Refer|user_id points to a user.
+S 2>3|Check|An insert with a missing user is rejected.
+S 0>3|Protect|Deletes are blocked or cascaded as configured.
+U Orders|Belong to users.
+U Comments|Belong to posts.
+U Integrity|No orphans.
+X user_id int NOT NULL REFERENCES users(id)
+V Unique constraint
+C Nulls|Not allowed (primary)|Usually allowed
+C Per table|One primary key|Many
+C Purpose|Identity|No duplicates
+Q A primary key is?|Unique and not null|Any column|Always text|It identifies rows.
+Q A foreign key ensures?|The referenced row exists|Fast screens|Encryption|Referential integrity.
+Q Can a key span columns?|Yes|No|Only in NoSQL|Composite keys.
+P Add keys.
+T Pick primary keys for two tables.
+T Add a foreign key.
+T Choose delete behaviour.
+@indexing
+W Scanning every row is slow as tables grow.
+H Columns often used to filter, join or sort.
+L Uses space and slows writes; unused indexes are waste.
+N Query|WHERE email = …
+N Planner|Picks a method.
+N B-tree index|Sorted keys.
+N Table rows|The data.
+S 0>1|Ask|A query arrives.
+S 1>2|Use index|Walk from root to leaf.
+S 2>3|Fetch|Follow the pointer to the row.
+S 1>3|Or scan|For small tables or many matches, reading all can be cheaper.
+U Login lookup|By email.
+U Feeds|By date.
+U Joins|Foreign keys.
+X CREATE INDEX ON users (email);
+X EXPLAIN SELECT * FROM users WHERE email = 'a@b.c';
+V Sequential scan
+C Work|Grows slowly (index)|Grows with rows
+C Extra space|Yes|No
+C Best when|Few rows match|Most rows match
+Q An index speeds up reads but also?|Adds cost to writes|Removes storage|Replaces the table|It must be maintained.
+Q B-tree lookup cost grows?|Logarithmically|Linearly|Not at all ever|Each level narrows.
+Q Index every column?|No, choose by queries|Yes|Only text|Cost matters.
+P Compare in the lab.
+T Scan for id 60.
+T Use the index.
+T Record rows examined.
+@db-normal
+W Duplicated facts get out of step.
+H Designing transactional schemas.
+L More joins; analytics often denormalises on purpose.
+N Flat table|Repeated data.
+N 1NF|One value per cell.
+N 2NF|Depends on the whole key.
+N 3NF|No indirect dependencies.
+S 0>1|Atomic values|Split lists into rows.
+S 1>2|Whole key|Move facts about part of a key.
+S 2>3|Only the key|Move facts about non-key columns.
+S 3>0|Join when reading|The original view can be rebuilt.
+U Orders|Customer stored once.
+U HR|Departments separate.
+U Catalog|Suppliers separate.
+X orders(id, customer_id)
+X customers(id, name, city)
+V Denormalization
+C Duplication|Minimised|Deliberate
+C Writes|Simple, safe|Must update copies
+C Reads|More joins|Fewer joins
+Q A city repeated on every order risks?|Inconsistent updates|Faster safety|No issues|Update anomalies.
+Q 1NF requires?|Atomic values|One table|No keys|No lists in cells.
+Q Denormalise to?|Speed specific reads|Remove data types|Avoid backups|A trade-off.
+P Normalize a sheet.
+T Write a flat orders sheet.
+T Split it.
+T Mark keys.
+@transactions
+W A money transfer must not stop halfway.
+H Any change that spans several statements.
+L Long transactions hold locks and reduce concurrency.
+N Begin|Start the group.
+N Changes|Reads and writes.
+N Commit|Make permanent.
+N Rollback|Undo all.
+N Database|Stored state.
+S 0>1|Start|Statements join one unit.
+S 1>2|Succeed|All checks pass.
+S 2>4|Persist|Changes become visible and durable.
+S 1>3|Fail|An error or crash occurs.
+S 3>4|Restore|State is as before.
+U Payments|Debit and credit.
+U Booking|Seat and payment record.
+U Inventory|Reserve stock.
+X BEGIN;
+X UPDATE a SET bal = bal - 100 WHERE id = 1;
+X UPDATE a SET bal = bal + 100 WHERE id = 2;
+X COMMIT;
+V Autocommit
+C Unit|Many statements|Each statement
+C Partial result|Prevented|Possible across steps
+C Use|Related changes|Single changes
+Q Rollback does?|Undoes the uncommitted changes|Saves them|Deletes the database|Back to the start.
+Q Keep transactions?|Short|Open for hours|Unclosed|Locks are held.
+Q A crash before commit?|Changes are discarded|Half is kept|All commit|Atomicity.
+P Break a transfer.
+T Run without a transaction and crash.
+T Run with one.
+T Compare totals.
+@acid
+W Concurrent users and crashes can corrupt data without guarantees.
+H Judging what a database promises.
+L Stronger isolation costs performance, and defaults are often not the strongest.
+N Atomicity|All or nothing.
+N Consistency|Constraints hold.
+N Isolation|Concurrency controlled.
+N Durability|Commits survive.
+S 0>1|Complete units|No partial transaction is kept.
+S 1>2|Valid states|Rules remain satisfied.
+S 2>3|Concurrent work|Levels define what others can see.
+S 3>0|Recover|Logs restore committed data after a crash.
+U Banking|Correct balances.
+U Orders|No double sale.
+U Records|Reliable history.
+V BASE
+C Priority|Correctness guarantees|Availability
+C Consistency|Rules hold at every commit|Eventual
+C Typical|Relational|Some distributed stores
+Q Durability means?|Committed data survives crashes|Fast reads|Small disks|Written safely.
+Q Isolation is about?|Concurrent transactions|Network cables|Fonts|What each can see.
+Q Atomicity means?|All or nothing|Tiny rows|One user|No partial effects.
+P Map failures.
+T Give a failure for each letter.
+T Say which guarantee helps.
+T Try the transaction lab.
+@query
+W SQL says what you want; the database must decide how.
+H Diagnosing slow queries.
+L Plans rely on statistics that can be stale.
+N SQL text|Your query.
+N Parser|Checks syntax.
+N Planner|Compares plans.
+N Executor|Runs the chosen one.
+N Result|Rows.
+S 0>1|Parse|Build a tree.
+S 1>2|Plan|Estimate costs of scans and joins.
+S 2>3|Choose|The cheapest estimate wins.
+S 3>4|Execute|Rows flow through operators.
+U Tuning|Read EXPLAIN.
+U Index choice|See usage.
+U Reporting|Heavy joins.
+X EXPLAIN ANALYZE
+X SELECT * FROM orders WHERE total > 500;
+V Writing a loop
+C You state|What|How
+C Optimised|By the planner|By you
+C Changes with data|Plan can adapt|Code stays the same
+Q The planner uses?|Table statistics|Screen size|Guesses only|Estimates rows.
+Q EXPLAIN shows?|The execution plan|The password|The schema only|How it will run.
+Q Logically first?|FROM and WHERE before SELECT output|ORDER BY first|LIMIT first|Rows are gathered then shaped.
+P Read a plan.
+T Write a filtered query.
+T Predict scan or index.
+T Say what would change it.

@@ -1,0 +1,417 @@
+@genai
+W Traditional software classifies or looks things up. Generative models learn the patterns of data well enough to produce new examples of it.
+H Drafting, summarising, code assistance, images and audio, where a person can check the result.
+L Output can be false, biased or close to training data, and generation costs compute.
+N Training data|Large collections of text, images or audio.
+N Training|Adjusts parameters so real data becomes more probable.
+N Model|The learned parameters.
+N Prompt|What the user asks for.
+N New output|Sampled piece by piece from the model.
+S 0>1|Collect examples|Huge numbers of examples show what the data looks like.
+S 1>2|Learn patterns|Training tunes parameters to predict parts of the examples.
+S 3>2|Give a prompt|The prompt conditions what the model produces.
+S 2>4|Sample|The model picks likely continuations, often with some randomness.
+U Writing help|Drafts and rewrites text.
+U Code|Suggests functions and tests.
+U Media|Creates images, voices and music.
+V Classifier
+C Output|New content|A label or score
+C Answers|Many valid results|Usually one
+C Check by|Human or tool review|Accuracy on labelled data
+Q What makes a model generative?|It produces new data from learned patterns|It only sorts data into classes|It copies rows from a database|Generative models model the data well enough to sample from it.
+Q Why can two runs give different answers?|Output is often sampled with randomness|The training data changes each run|The model retrains on each prompt|Sampling picks among likely options.
+Q Which is a sensible precaution?|Verify facts before relying on them|Trust fluent answers|Assume it knows today's news|Fluency is not evidence of truth.
+P Plan a safe use of generative AI for a task you know.
+T Name the task and who checks the output.
+T List two ways the output could be wrong.
+T Write the prompt you would use.
+@llm
+W Earlier language systems needed hand-written rules or a separate model per task. One large next-token predictor can handle many language tasks.
+H Language tasks that tolerate some error or can be verified: drafting, question answering, extraction, coding.
+L Can hallucinate, has a training cutoff and a limited context window, and is costly to train and run.
+N Your text|The prompt.
+N Tokenizer|Splits text into token ids.
+N Embeddings|Turns each id into a vector.
+N Transformer layers|Attention and feed-forward blocks mix information.
+N Next-token odds|A probability for every token in the vocabulary.
+N Output text|Chosen tokens joined back into text.
+S 0>1|Tokenize|The prompt becomes a sequence of token ids.
+S 1>2|Embed|Each id is mapped to a vector, with position information.
+S 2>3|Process|Many layers let each token use information from earlier tokens.
+S 3>4|Score|The last vector is turned into probabilities for the next token.
+S 4>5|Pick|One token is chosen from those probabilities.
+S 5>3|Repeat|The new token is added to the input and the loop continues until done.
+U Assistants|Answer questions and draft text.
+U Coding tools|Complete and explain code.
+U Extraction|Pull structured fields from documents.
+X for _ in range(max_new_tokens):
+X     logits = model(tokens)[-1]
+X     next_id = sample(softmax(logits / temperature))
+X     if next_id == END: break
+X     tokens.append(next_id)
+V Search engine
+C Returns|Newly generated text|Existing documents
+C Knowledge|Frozen in weights at training|Updated index
+C Sources|Not automatic|Links shown
+Q What is an LLM trained to do at its core?|Predict the next token|Store every web page for lookup|Follow grammar rules written by hand|Pretraining is next-token prediction.
+Q How is a long answer produced?|One token at a time, fed back as input|All words at once|By copying a stored answer|Generation is a loop.
+Q What does lowering temperature do?|Makes choices more predictable|Adds knowledge|Lengthens the context window|It sharpens the probability distribution.
+P Trace one generation loop by hand.
+T Write a short prompt and guess three likely next words.
+T Give each a probability that sums to 1 or less.
+T Pick one and repeat twice.
+@tokens
+W Models work on numbers from a fixed vocabulary. Whole words are too many and single characters too long, so text is split into subword pieces.
+H Every language model uses tokenization. It matters when you estimate cost and context length.
+L Splits differ between models, rare words and some languages cost more tokens, and letter-level tasks become harder.
+N Raw text|The characters you type.
+N Normalize|Optional cleanup such as Unicode handling.
+N Split into pieces|Apply learned merge rules to build subwords.
+N Look up ids|Each piece has a number in the vocabulary.
+N Model input|A list of integers.
+S 0>1|Read text|Start from characters or bytes.
+S 1>2|Merge pairs|Frequent adjacent pieces, learned from a corpus, are merged in order.
+S 2>3|Map to ids|Each final piece is looked up in the vocabulary.
+S 3>4|Feed the model|The model only ever sees the ids.
+U Context budgeting|Check whether a document fits.
+U Pricing|Many APIs bill per token.
+U Multilingual apps|Plan for languages that need more tokens.
+X import re
+X words = re.findall(r"\w+|[^\w\s]", "Hello, world!")
+X # ['Hello', ',', 'world', '!']  (word-level only;
+X # real LLM tokenizers use learned subwords)
+V Word splitting
+C Unit|Learned subword|Whole word
+C Unknown words|Built from smaller pieces|Cannot be represented
+C Vocabulary|Fixed and compact|Very large
+Q Why use subwords?|They cover new words with a limited vocabulary|They remove the need for training|They make all text one token|Unknown words can be assembled from pieces.
+Q What does the model receive?|Integer token ids|Pictures of letters|Dictionary definitions|Ids index the embedding table.
+Q Do all models split a sentence the same way?|No, it depends on the tokenizer|Yes, it is a web standard|Only if the text is English|Each tokenizer has its own vocabulary.
+P Explore how text becomes tokens in the lab.
+T Tokenize a common sentence and count tokens.
+T Type a made-up word and see it split.
+T Raise the number of merges and compare.
+@embeddings
+W Ids carry no meaning: id 5 is not closer to id 6. Embeddings give items coordinates where similar things sit near each other.
+H Semantic search, recommendations, clustering and as the input layer of language models.
+L Similarity is not truth, biases in data carry over, and vectors from different models cannot be compared.
+N Text|A word, sentence or document.
+N Embedding model|A network trained so related text gets nearby vectors.
+N Vector|A list of hundreds or thousands of numbers.
+N Similarity|Often the cosine of the angle between vectors.
+S 0>1|Input text|The text is tokenized and passed in.
+S 1>2|Encode|The network outputs one vector for the text.
+S 2>3|Compare|Cosine similarity compares it with other vectors.
+S 3>3|Rank|Higher similarity means closer in meaning, as the model learned it.
+U Semantic search|Find passages that mean the same with different words.
+U Recommendations|Suggest similar items.
+U Duplicate detection|Spot near-identical tickets.
+X def cosine(a, b):
+X     dot = sum(x * y for x, y in zip(a, b))
+X     na = sum(x * x for x in a) ** 0.5
+X     nb = sum(y * y for y in b) ** 0.5
+X     return dot / (na * nb)
+V Keyword match
+C Matches|Meaning|Exact words
+C Synonyms|Often found|Missed
+C Exact codes|Can miss|Very good
+Q What does high cosine similarity suggest?|The model places the two texts close in meaning|The texts are identical|Both statements are true|It measures direction of vectors.
+Q Can you compare vectors from two different models?|No, their spaces differ|Yes, always|Only if both are long|Each model defines its own coordinates.
+Q Why not use token ids as meaning?|Ids are arbitrary labels|Ids are too small|Ids change every sentence|Numeric closeness of ids means nothing.
+P Design a tiny 2D embedding space.
+T Place cat, dog, car and truck on paper.
+T Compute cosine similarity for two pairs.
+T Explain why the neighbours make sense.
+@vectordb
+W Comparing a query with millions of vectors one by one is slow. Vector indexes find near neighbours quickly, usually approximately.
+H Semantic search and RAG over large collections.
+L Approximate search can miss the true nearest item, and indexes use a lot of memory. Small sets can simply be scanned.
+N Documents|Text split into chunks.
+N Embed|Each chunk becomes a vector.
+N Vector index|A structure such as HNSW that links nearby vectors.
+N Query|The question, embedded by the same model.
+N Top matches|The k most similar chunks.
+S 0>1|Chunk and embed|Documents are prepared ahead of time.
+S 1>2|Index|Vectors are stored with their text and metadata.
+S 3>2|Search|The query vector walks the index toward close neighbours.
+S 2>4|Return k results|The closest chunks come back with scores.
+U RAG|Supply a model with relevant passages.
+U Image search|Find visually similar pictures.
+U Support desks|Match new questions to solved ones.
+V SQL database
+C Query|Nearest vectors|Exact conditions
+C Result|Ranked by similarity|Rows that match
+C Typical index|HNSW or IVF|B-tree
+Q Why are results often approximate?|Skipping most comparisons gains speed|Vectors are random|The query is never embedded|Approximate indexes trade recall for latency.
+Q Which model embeds the query?|The same one used for the documents|Any model|No model|Vectors must share a space.
+Q What is k in top-k?|How many matches to return|Vector length|Number of documents|k sets the result count.
+P Plan a searchable FAQ.
+T Choose a chunk size and justify it.
+T List metadata to store with each chunk.
+T Say what happens when a document changes.
+@prompting
+W A model only knows what is in its weights and its input. A clear prompt supplies the goal, context and limits it cannot guess.
+H Every time you call a model, especially when the output must follow a format.
+L It cannot add missing knowledge or guarantee compliance, and prompts may behave differently across models.
+N Goal|What you want and why.
+N Context|Facts, audience and material to work from.
+N Examples and format|What good output looks like.
+N Model|Reads the whole prompt.
+N Review|Check the result and refine.
+S 0>3|State the task|Say what to do and who it is for.
+S 1>3|Add context|Include the document or facts needed.
+S 2>3|Show the shape|Describe the format or give an example.
+S 3>4|Test|Read real outputs.
+S 4>0|Refine|Fix the instruction that caused the problem.
+U Support replies|Keep tone and policy consistent.
+U Extraction|Ask for fields in JSON.
+U Tutoring|Set level and style.
+V Fine-tuning
+C Changes|The input|The model weights
+C Cost|Low, instant|Data and training
+C Best for|Instructions and context|Consistent behaviour at scale
+Q Which prompt is strongest?|One stating goal, audience, material and format|One saying do it well|One written in capital letters|Specific context beats emphasis.
+Q Where does a model get your private document?|From the prompt or a tool|From its training by default|It guesses it|It has no access otherwise.
+Q Best way to improve a prompt?|Test on examples and revise|Make it longer at random|Never read the outputs|Iteration against real cases works.
+P Improve a vague prompt.
+T Start with: write about phones.
+T Add audience, goal, length and format.
+T Say how you would judge the result.
+@context
+W A model processes a limited number of tokens at once. The window holds instructions, history, documents and the answer being written.
+H Plan around it for long chats, large files and agents.
+L Text outside the window is invisible to the model, and very long inputs cost more and can be used less reliably.
+N System prompt|Standing instructions.
+N History|Earlier turns.
+N Documents|Attached or retrieved text.
+N Window|The fixed token budget.
+N Reply|Also uses the budget.
+S 0>3|Add instructions|They take tokens first.
+S 1>3|Add history|Each turn grows the total.
+S 2>3|Add documents|Large files fill space quickly.
+S 3>4|Generate|The reply must fit in what remains.
+S 4>1|Trim or summarise|Old turns are dropped or condensed by the application.
+U Long documents|Split or retrieve only relevant parts.
+U Chat apps|Summarise old turns.
+U Agents|Keep tool results short.
+V Model training
+C Lasts|This request|Built into weights
+C Updated by|Sending text|Training
+C Size|Limited tokens|Large dataset
+Q The window is full. What happens to dropped text?|The model cannot see it|The model learns it permanently|It moves into the weights|Only the input is visible.
+Q Does the reply count?|Yes, it shares the budget|No|Only in English|Generated tokens are part of the context.
+Q Good response to a huge manual?|Retrieve the relevant sections|Paste it all every turn|Delete the question|Retrieval saves budget.
+P Budget a 8,000-token window.
+T Reserve space for instructions and reply.
+T Decide how much history to keep.
+T Explain what you do when it overflows.
+@rag
+W A model lacks your private and recent information. RAG retrieves relevant passages and puts them in the prompt.
+H Question answering over documents that change or that need citations.
+L Bad retrieval gives bad answers, and the model can still misread or ignore the passages.
+N Question|What the user asks.
+N Embedding|The question as a vector.
+N Vector database|Stores chunk vectors.
+N Relevant chunks|The best matches.
+N LLM|Reads question plus chunks.
+N Answer|Grounded in the passages.
+S 0>1|Embed the question|Use the same model as for the documents.
+S 1>2|Search|Find the nearest chunk vectors.
+S 2>3|Retrieve|Fetch the text of the top matches.
+S 3>4|Augment|Build a prompt containing the passages and the question.
+S 4>5|Generate|The model answers from the passages and can cite them.
+U Company help desk|Answer from current policy.
+U Legal and research|Point to source passages.
+U Product docs|Stay current without retraining.
+X chunks = search(embed(question), k=3)
+X prompt = ("Answer using only these notes:\n"
+X           + "\n".join(chunks)
+X           + f"\nQuestion: {question}")
+X answer = llm(prompt)
+V Fine-tuning
+C Adds facts by|Putting them in the prompt|Changing weights
+C Updating|Re-index documents|Retrain
+C Citations|Straightforward|Hard
+Q What does retrieval add?|Relevant text in the prompt|New weights|A bigger vocabulary|The model reads it at answer time.
+Q Retrieval returns the wrong passage. Likely result?|A weak or wrong answer|Automatic correction|No effect|The answer depends on what was retrieved.
+Q A policy changes. What do you update?|The indexed documents|The model architecture|The tokenizer|No retraining is needed.
+P Run the RAG lab and break it.
+T Ask a question the notes cover.
+T Ask one they do not cover.
+T Explain what a good system should say then.
+@finetune
+W A general model may not follow a domain's style or task reliably. Further training on examples shifts its behaviour.
+H A consistent format, tone or specialised task that prompting cannot achieve, with good examples available.
+L Needs quality data and evaluation, can overfit or degrade other skills, and is a poor way to add changing facts.
+N Base model|Already pretrained.
+N Examples|Input and ideal output pairs.
+N Training run|Updates weights with a small learning rate.
+N Tuned model|Behaves more like the examples.
+N Evaluation|Held-out tests compare before and after.
+S 1>2|Prepare data|Clean, representative pairs matter most.
+S 0>2|Start from the base|Reuse what it already knows.
+S 2>3|Update weights|All of them, or small adapters such as LoRA.
+S 3>4|Evaluate|Measure on examples not used for training.
+U Classification|Consistent labels for tickets.
+U House style|Match a writing format.
+U Small models|Teach a cheap model one job.
+V RAG
+C Changes|Weights|Prompt contents
+C Good for|Behaviour|Facts
+C Refresh|Retrain|Re-index
+Q Best use of fine-tuning?|A consistent behaviour or format|Daily news|Storing one phone number|Behaviour is what it changes well.
+Q Why keep test examples aside?|To measure real improvement|To train longer|To shrink the model|Training examples overstate quality.
+Q What does LoRA train?|Small added weight matrices|The tokenizer only|Nothing|It adapts with few parameters.
+P Design a tuning dataset.
+T Pick one narrow task.
+T Write five input and output pairs.
+T Define the pass mark before training.
+@hallucination
+W Models are trained to produce likely text, which is not the same as true text. Knowing why helps you guard against it.
+H Treat it as a risk whenever facts, figures, quotes or citations matter.
+L It cannot be removed completely by prompting.
+N Question|May ask for something the model never learned well.
+N Pattern completion|Produces plausible wording.
+N Unsupported claim|Sounds confident.
+N Grounding|Sources supplied to the model.
+N Verification|Checks against reality.
+S 0>1|Ask|An obscure or false premise is risky.
+S 1>2|Fill the gap|The model continues with something that fits the pattern.
+S 3>1|Ground it|Retrieved sources reduce guessing.
+S 2>4|Check|People or tools confirm claims before use.
+U Citations|Open each cited source.
+U Code|Run and test it.
+U Figures|Compare with the original data.
+V Software bug
+C Cause|Statistical generation|Wrong instruction
+C Repeatable|Often varies|Usually
+C Signal|Looks fluent|Often an error
+Q Why does a hallucination look convincing?|The model is optimised for plausible text|It checks facts first|It only errs on short answers|Fluency and truth are separate.
+Q Which reduces risk?|Supplying sources and checking them|Asking it to sound confident|Raising temperature|Grounding plus verification helps.
+Q A cited paper cannot be found. What do you do?|Treat it as unverified|Use it anyway|Assume it is private|Citations can be invented.
+P Build a checking routine.
+T List claim types that need checking.
+T Choose a source for each.
+T Decide what to do if it cannot be confirmed.
+@multimodal
+W The world is not only text. Multimodal models connect images, audio and language in one system.
+H Describing images, reading screenshots and documents, voice assistants.
+L Can misread fine detail, counts or handwriting, and media uses many tokens.
+N Image or audio|Non-text input.
+N Encoder|Turns it into vectors.
+N Text tokens|The question.
+N Shared model|Attends across both.
+N Response|Text or other media.
+S 0>1|Encode media|Pixels or sound become patch or frame vectors.
+S 1>3|Join|Those vectors enter the model alongside text.
+S 2>3|Add the question|Text says what to look for.
+S 3>4|Answer|The model relates both and responds.
+U Accessibility|Describe scenes aloud.
+U Documents|Read forms and charts.
+U Support|Understand a photo of a fault.
+V Text-only model
+C Inputs|Text, images, audio|Text
+C Screenshot|Reads directly|Needs transcription
+C Cost|Higher for media|Lower
+Q What happens to an image first?|It is encoded into vectors|It is emailed|It is turned into SQL|Encoders map media into the model's space.
+Q A sensible caution?|Verify small details in images|Trust all counts|Assume audio is perfect|Fine detail is error-prone.
+Q What does multimodal mean?|More than one kind of data|More than one user|Many servers|Modalities are data types.
+P Sketch a photo-based helper.
+T Name the input and output.
+T List one likely misreading.
+T Add a way for the user to correct it.
+@agents
+W A single reply cannot do multi-step work that needs outside information. An agent loops: decide, act with tools, read results, continue.
+H Tasks with several dependent steps where actions can be checked, such as research or code fixes.
+L Errors compound over steps, tools can be misused, and loops need limits and permissions.
+N User goal|What should be achieved.
+N Plan|The model decides the next step.
+N Tool selection|Chooses a tool and arguments.
+N Tool execution|Your software runs it.
+N Observation|The result goes back to the model.
+N Final response|Given when the goal is met.
+S 0>1|Understand the goal|The request and limits enter the context.
+S 1>2|Choose an action|The model picks a tool that would make progress.
+S 2>3|Execute|The application validates and runs the call.
+S 3>4|Observe|Output or an error is returned.
+S 4>1|Re-plan|The loop repeats until done or a step limit is hit.
+S 1>5|Respond|The agent reports the outcome.
+U Coding|Edit, test and fix.
+U Research|Search, read, summarise.
+U Operations|Look up a ticket and draft a fix.
+X while steps < MAX_STEPS:
+X     reply = model(messages, tools)
+X     if not reply.tool_call: break
+X     result = run(reply.tool_call)  # validate first
+X     messages += [reply, result]
+X     steps += 1
+V Chatbot
+C Steps|Many, in a loop|One reply
+C Acts|Through tools|Only writes
+C Risk|Can change things|Mostly misinformation
+Q Who actually runs a tool?|The application around the model|The model's weights|The user's keyboard|The model only requests it.
+Q Why set a step limit?|To stop endless or costly loops|To shorten words|To skip tools|Loops need bounds.
+Q What follows a tool call?|The result is given back to the model|The chat ends|The model retrains|Observation drives the next step.
+P Design a study-planner agent.
+T Name two tools it needs.
+T Say which actions need approval.
+T Define when it stops.
+@mcp
+W Each app used to need custom code for every data source. The Model Context Protocol standardises how AI apps connect to tools and data.
+H When several AI apps should reuse the same integrations.
+L A server can expose sensitive actions, so trust, authentication and permissions matter.
+N AI host app|The assistant or editor.
+N MCP client|One connection per server.
+N MCP server|Offers tools, resources and prompts.
+N Service or data|Files, database or API behind it.
+S 0>1|Connect|The host creates a client for a server.
+S 1>2|Discover|The client asks which tools and resources exist.
+S 1>2|Call|When the model picks a tool, the client sends a JSON-RPC request.
+S 2>3|Act|The server talks to the real system.
+S 2>0|Return|The result comes back into the conversation.
+U Developer tools|Read repositories and issues.
+U Company data|Query internal systems.
+U Productivity|Calendars and documents.
+V Custom integration
+C Reuse|Any compatible app|One app
+C Discovery|Standard listing|Hard-coded
+C Effort|Write server once|Repeat per app
+Q What does an MCP server provide?|Tools, resources and prompts|Model weights|A web browser|Those are the protocol's main offerings.
+Q Which message format does MCP use?|JSON-RPC|SQL|HTML|Requests and responses are JSON-RPC.
+Q Why review a server before adding it?|It may access data or take actions|It changes the model's size|It replaces the tokenizer|Permissions matter.
+P Specify a notes server.
+T Define two tools with inputs.
+T Define one read-only resource.
+T Say which needs user approval.
+@tool-calling
+W Models cannot fetch live data or act by writing text alone. With tool calling they return a structured request that code executes.
+H Live lookups, calculations and actions inside an application.
+L The model may pick wrong tools or arguments, so validate everything and confirm risky actions.
+N User request|The question.
+N Tool schemas|Names, descriptions and parameters.
+N Model|Decides whether to call.
+N Your code|Validates and executes.
+N Answer|Written using the result.
+S 0>2|Ask|The request arrives.
+S 1>2|Describe tools|The model is told what exists.
+S 2>3|Request a call|It returns a name and JSON arguments.
+S 3>2|Return the result|Your code sends back the output.
+S 2>4|Answer|The model replies in plain language.
+U Weather|Fetch current conditions.
+U Maths|Use a calculator.
+U Orders|Look up a status.
+X {"tool": "get_weather",
+X  "arguments": {"city": "Pune"}}
+X // your code runs it and returns:
+X {"temp_c": 24, "sky": "clear"}
+V RAG
+C Gets|Results of actions|Retrieved passages
+C Can change things|Yes|No
+C Triggered by|Model request|Usually every query
+Q What does the model output?|A structured request with arguments|The executed result itself|Machine code|Execution is yours.
+Q Arguments should be?|Validated before use|Run blindly|Ignored|They are untrusted input.
+Q Why write clear tool descriptions?|The model uses them to choose|They speed the network|They are never read|Descriptions guide selection.
+P Define a currency converter tool.
+T Write its name and description.
+T List parameters and types.
+T Handle an unknown currency.

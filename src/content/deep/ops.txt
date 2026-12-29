@@ -1,0 +1,212 @@
+@cloud
+D Service models: IaaS rents machines, PaaS runs your code, SaaS is finished software. Serverless runs functions on demand and bills per use.
+D Design for failure across availability zones. Set budgets and alerts, use least-privilege access and keep infrastructure as code.
+E A server costs a flat fee per month.
+E Traffic is busy 2 hours a day.
+E Autoscaling runs 4 instances then and 1 otherwise.
+E Instance-hours: 4×2 + 1×22 = 30 a day.
+E Running 4 constantly would be 96.
+F Nothing is requested.
+F Resources cannot be provisioned.
+F There is no hardware to run on.
+F Your app has no compute or storage.
+F The service has no purpose.
+M Cloud is automatically cheaper.|F|Idle or oversized resources cost money.
+M Data security remains partly your job.|T|Shared responsibility.
+M One availability zone guarantees uptime.|F|A zone can fail.
+A What is infrastructure as code?|Defining resources in versioned files.
+A Region versus zone?|A geographic area; a separate data centre group within it.
+@vm
+D A type 1 hypervisor runs on the hardware; type 2 runs on a host OS. Hardware virtualization features let guest code run near native speed.
+D Snapshots capture state for rollback but are not a backup on their own. Overcommitting memory or CPU can slow all guests.
+E Host: 16 cores, 64 GB.
+E VM A: 4 vCPU, 16 GB.
+E VM B: 4 vCPU, 16 GB.
+E Each boots its own OS.
+E A crash inside A leaves B running.
+F There is nothing to run on.
+F The machine cannot be divided.
+F Applications have no operating system.
+F No useful work is done.
+M All VMs share one kernel.|F|Each has its own.
+M A VM can run a different OS from the host.|T|It brings its own.
+M Snapshots replace backups.|F|They often live on the same storage.
+A What is a hypervisor?|Software that creates and runs VMs.
+A VM or container for untrusted code?|A VM gives stronger isolation.
+@containers
+D Linux namespaces give a process its own view of processes, network and files; cgroups limit resources. A container is a process, not a tiny computer.
+D Keep containers disposable: put data in volumes, config in environment and logs on standard output. Run as a non-root user.
+E Run a database container with no volume.
+E Insert rows.
+E Remove the container.
+E Run a new one: the rows are gone.
+E Repeat with a volume: the rows survive.
+F There is no template to start from.
+F Nothing creates the process.
+F Processes interfere with each other.
+F Programs have no kernel to call.
+M A container contains its own kernel.|F|It shares the host's.
+M Containers from one image are independent.|T|Each has its own writable layer.
+M Containers are secure against any attack.|F|Kernel flaws and bad config matter.
+A What is a volume?|Storage that outlives a container.
+A Why non-root?|To limit damage if compromised.
+@docker
+D An image is a stack of read-only layers; a container adds a writable one. Each Dockerfile instruction can create a layer, and unchanged ones are cached.
+D Copy dependency files and install before copying source, use multi-stage builds and small base images, and never bake secrets into layers.
+E COPY . . then RUN npm ci: any edit reinstalls.
+E Instead COPY package*.json ./.
+E RUN npm ci.
+E Then COPY . .
+E Editing source now reuses the cached install.
+F There is no recipe to build.
+F No artefact exists to ship.
+F Images cannot be shared.
+F There is nowhere to run.
+F The image never executes.
+M Deleting a secret in a later layer removes it from the image.|F|Earlier layers still contain it.
+M docker run can start many containers from one image.|T|The image is a template.
+M latest always means the newest build.|F|It is just a tag name.
+A What does -p 8080:80 do?|Maps host port 8080 to container port 80.
+A What is Compose?|A file and tool for running several containers together.
+@kubernetes
+D Controllers compare desired and actual state and act on differences. A Deployment manages ReplicaSets of Pods; a Service gives them a stable address; Ingress routes outside traffic.
+D Set resource requests and limits and readiness and liveness probes. Readiness controls traffic; liveness restarts stuck containers.
+E Desired replicas: 3.
+E A node fails, leaving 2 running.
+E Controller sees 2 ≠ 3.
+E Scheduler places a new pod on a healthy node.
+E Service sends traffic once it is ready.
+F No desired state is declared.
+F The cluster cannot be told or remember anything.
+F Pods have no node.
+F Assigned pods are never started.
+F No application runs.
+M Kubernetes is required to use containers.|F|One host can run Docker alone.
+M Pods are disposable.|T|Replacements get new addresses.
+M A liveness and readiness probe do the same.|F|One restarts, one gates traffic.
+A What is a namespace?|A way to partition cluster resources.
+A Why a Service?|Pod addresses change.
+@cicd
+D CI merges small changes often with automated build and tests. Delivery keeps each version releasable; deployment releases automatically.
+D Keep pipelines fast, secrets protected and build artifacts once. Release gradually (canary) and be able to roll back.
+E Push a commit.
+E Lint and unit tests run in 2 minutes.
+E One test fails: the pipeline stops.
+E Fix and push; all pass.
+E Image tagged with the commit is deployed to 5% first, then all.
+F Nothing starts the pipeline.
+F Code is not packaged.
+F Broken code is released.
+F There is nothing consistent to deploy.
+F Users never get the change.
+M Tests prove there are no bugs.|F|They check what you wrote tests for.
+M Small changes are easier to debug.|T|Fewer suspects.
+M Rebuild separately for production.|F|Promote the tested artifact.
+A What is a canary release?|Sending a small share of traffic to the new version first.
+A What is a flaky test?|One that passes and fails without code changes.
+@git
+D Git stores snapshots. A commit points to a tree of files and its parents. Branches and tags are pointers, and HEAD says where you are.
+D Merge keeps both histories; rebase replays commits on a new base and rewrites them, so avoid rebasing shared commits. revert undoes safely with a new commit.
+E main at C1. Create feature.
+E Commit C2 on feature.
+E Commit C3 on main.
+E Merge feature into main creates C4 with parents C3 and C2.
+E Same line changed in both: resolve, add, commit.
+F You have nothing to commit.
+F You cannot choose what goes into a commit.
+F There is no history.
+F Work is not shared or backed up remotely.
+M git commit uploads to GitHub.|F|push does.
+M A branch is cheap to create.|T|It is a pointer.
+M Deleting a file in a new commit erases it from history.|F|Old commits still have it.
+A Fetch versus pull?|Fetch downloads; pull also integrates.
+A What if you commit a secret?|Revoke it first, then clean history.
+@deploy
+D Separate build, release and run. Keep configuration outside the code and the same artifact across environments.
+D Strategies: rolling, blue-green, canary. Database changes need care: add new columns first, move data, remove old ones later.
+E Version 2 is deployed to the green environment.
+E Health checks pass.
+E Traffic switches from blue to green.
+E Errors rise.
+E Switch back to blue in seconds.
+F There is nothing to release.
+F Source is not prepared to run.
+F The app has nowhere to live.
+F Users cannot find it securely.
+F The release serves nobody.
+M It works on my laptop means it will work in production.|F|Environments differ.
+M Rollback should be planned before release.|T|Not during an outage.
+M Secrets should be in the front-end bundle.|F|Anyone can read it.
+A What is a health check?|An endpoint or probe confirming the app can serve.
+A Why staging?|To test in a production-like setting.
+@lb
+D Layer 4 balancers route connections; layer 7 ones read HTTP and can route by path or header. Algorithms include round robin, least connections and hashing.
+D Health checks remove bad instances; connection draining finishes in-flight requests. Keep servers stateless to avoid sticky sessions.
+E 3 servers, round robin, 9 requests: 3 each.
+E Server 2 fails its check.
+E Next 8 requests: 4 and 4.
+E With least connections, a slow server gets fewer.
+E Server 2 recovers and rejoins.
+F No traffic arrives.
+F Clients hit one server directly.
+F Work cannot be shared onto it.
+F There is less capacity and no spare.
+M Round robin accounts for slow requests.|F|It just takes turns.
+M Balancers can terminate TLS.|T|A common role.
+M Adding a balancer removes every single point of failure.|F|It can be one itself.
+A L4 versus L7?|Connection level versus request content.
+A What is draining?|Letting current requests finish before removal.
+@microservices
+D Each service should own a business capability and its data. Synchronous calls couple availability; events decouple but give eventual consistency.
+D Add timeouts, retries with backoff, idempotency and tracing. Cross-service changes use sagas with compensating actions.
+E Order is created.
+E Payment succeeds.
+E Stock reservation fails.
+E Compensation: refund the payment.
+E Mark the order cancelled.
+F No entry point routes requests.
+F Orders cannot be taken.
+F Money cannot be collected.
+F Services must call each other directly and wait.
+F No email is sent, though the order can still succeed.
+M Microservices are simpler than a monolith.|F|Distribution adds complexity.
+M Services can be deployed independently.|T|If contracts stay compatible.
+M A shared database keeps services independent.|F|It couples them.
+A What is a saga?|A sequence of local transactions with compensations.
+A What is tracing?|Following one request across services.
+@model-deploy
+D Online serving answers requests with low latency; batch scores many at once; edge runs on the device. Package model, preprocessing and versions together.
+D Release by shadowing or canary. Monitor latency, errors, input distributions and, when labels arrive, accuracy.
+E Model v2 runs in shadow on live inputs.
+E Its answers are logged, not used.
+E Compare with v1 for a week.
+E Route 10% of traffic to v2.
+E Promote if metrics hold.
+F There is nothing to serve.
+F The model cannot be run on request.
+F Applications cannot reach it.
+F Predictions have no user.
+F Quality can decay unnoticed.
+M A model good in testing stays good forever.|F|Inputs change.
+M Preprocessing must match training.|T|Otherwise predictions are wrong.
+M Deployment ends once the API responds.|F|Monitoring continues.
+A What is shadow deployment?|Running a new model without acting on its output.
+A What is drift?|Change in data or relationships over time.
+@mlops
+D MLOps adds data and model versioning, automated training, evaluation gates, a registry and monitoring to software delivery.
+D Retrain on a schedule or a trigger, but only promote a model that beats the current one on a fixed test set and on important subgroups.
+E Weekly data arrives and passes schema checks.
+E A new model is trained.
+E Accuracy 91% vs current 90%.
+E But recall for one region fell from 80% to 60%.
+E The gate rejects it.
+F Models train on stale or unknown data.
+F Training is manual and unrepeatable.
+F Worse models reach users.
+F You cannot tell or restore versions.
+F No predictions are served.
+M Automatic retraining is always safe.|F|Bad data can produce a bad model.
+M Data versions help reproduce results.|T|Code alone is not enough.
+M Average accuracy shows every group is served well.|F|Check subgroups.
+A What is a model registry?|A store of versions with their status and metadata.
+A What is data validation?|Checking schema and statistics before training.

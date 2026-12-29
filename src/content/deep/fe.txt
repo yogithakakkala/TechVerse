@@ -1,0 +1,179 @@
+@html
+D Elements form a tree. Semantic elements (header, nav, main, button, label) tell browsers and assistive technology what things are, giving keyboard behaviour for free.
+D Basics that matter: a doctype and charset, one clear heading order, alt text for meaningful images, and labels tied to inputs.
+E Write <div onclick> as a button.
+E Keyboard users cannot focus it.
+E Replace with <button type="button">.
+E It now focuses, responds to Enter and Space, and is announced.
+E No extra script was needed.
+F There is nothing to parse.
+F Text is never turned into structure.
+F Scripts and styles have no objects to target.
+F The user sees nothing.
+M A div with a click handler equals a button.|F|It lacks keyboard and role behaviour.
+M Browsers repair many markup errors.|T|The parsing rules define how.
+M Headings should be chosen by font size.|F|By document structure.
+A What is alt text?|A text replacement for an image.
+A Block versus inline?|Block elements start on new lines; inline flow within text.
+@css
+D The cascade picks a value by origin and importance, then layers, specificity and order. Specificity counts ids, then classes, then elements.
+D Flexbox lays out in one direction; Grid in two. Prefer relative units, box-sizing: border-box and custom properties for themes.
+E p { color: black }.
+E .note { color: blue }.
+E #intro { color: green }.
+E <p id="intro" class="note"> is green.
+E Removing the id rule makes it blue.
+F No rules exist.
+F Rules apply to nothing.
+F Conflicts cannot be settled.
+F Elements have no sizes or positions.
+F Nothing appears on screen.
+M The last rule always wins.|F|Specificity is compared first.
+M Margins between stacked blocks can collapse.|T|The larger one applies.
+M px widths are always responsive.|F|Fixed widths can overflow.
+A What is the box model?|Content, padding, border and margin.
+A What is a media query?|Styles applied under a condition such as width.
+@javascript
+D Functions are values and can remember variables where they were created (closures). Objects inherit through prototypes. let and const are block scoped.
+D Asynchronous work uses promises with async and await. Microtasks run before the next task. Always handle rejected promises.
+E function counter() { let n = 0; return () => ++n; }.
+E const c = counter().
+E c() returns 1.
+E c() returns 2: n survived.
+E A second counter() starts again at 0.
+F Nothing triggers code.
+F Callbacks have nowhere to wait.
+F Waiting callbacks never run.
+F Code cannot execute.
+F The user sees no change.
+M const makes objects unchangeable.|F|Only the binding cannot be reassigned.
+M A long loop freezes the page.|T|Rendering waits for the stack.
+M == and === behave the same.|F|== converts types.
+A What is a closure?|A function plus the variables it captured.
+A What is a promise?|A value that will be available or fail later.
+@dom
+D Scripts select nodes, read and change them and listen for events. Events bubble up, so one listener on a parent can handle many children (delegation).
+D Layout can be expensive; batch changes and avoid alternating reads and writes of sizes in loops.
+E A list of 500 rows needs click handling.
+E Adding 500 listeners is wasteful.
+E Add one listener to the list.
+E On click, use event.target.closest("li").
+E New rows work without extra code.
+F There is no source to build from.
+F The tree has no starting point.
+F There is nothing to query or change.
+F The page never changes after load.
+F Changes are invisible.
+M textContent interprets HTML tags.|F|It inserts plain text.
+M Events can bubble to ancestors.|T|That enables delegation.
+M innerHTML with user input is safe.|F|It can inject scripts.
+A What is XSS?|Running attacker script in your page.
+A What is preventDefault?|It stops the browser's default action.
+@react
+D A component returns a description of UI from props and state. When state changes React re-renders and commits only the necessary DOM changes.
+D Keep state minimal, derive the rest, and give list items stable keys. Effects are for syncing with outside systems, not for computing values.
+E const [n, setN] = useState(0).
+E setN(n + 1); setN(n + 1) in one click gives 1.
+E Both used the same n = 0.
+E setN(x => x + 1) twice gives 2.
+E Updates are batched and functional updates chain.
+F There is no data to show.
+F Nothing turns state into UI.
+F React has no description to compare.
+F The minimal changes are unknown.
+F The screen never updates.
+M State updates change the variable immediately.|F|The new value appears next render.
+M Keys should be stable.|T|Identity is tracked by key.
+M Every computed value needs its own state.|F|Calculate it during render.
+A Props versus state?|Passed in versus owned and changeable.
+A When use an effect?|To synchronise with something outside React.
+@components
+D Good components have one job and a small interface. Compose with children rather than many flags.
+D Lift state to the nearest common parent when siblings share it. Context helps with widely used values, but is not needed for every prop.
+E A search box and a result list.
+E Both need the query.
+E Move query state to their parent.
+E Box receives value and onChange.
+E List receives the query and filters.
+F Nobody owns the data.
+F Children get no inputs.
+F Data is not displayed.
+F Components cannot remember anything of their own.
+F The parent never learns of actions.
+M A child should modify its props.|F|Ask the parent through a callback.
+M Composition avoids deeply configured components.|T|Pass content as children.
+M Every element needs its own component.|F|Split when it clarifies.
+A What is prop drilling?|Passing props through layers that do not use them.
+A Controlled input?|Its value comes from state.
+@state
+D Kinds of state: local UI, shared client, server data, URL and form. Each has a fitting home.
+D Keep one source of truth, store the minimum and derive the rest. Server data is a cache that can go stale, so plan loading, error and refetch.
+E Cart items: [{price 100, qty 2}].
+E Derived total = 200.
+E Bad: also storing total = 200.
+E Quantity becomes 3 but total is not updated.
+E Deriving it always gives 300.
+F Nothing requests a change.
+F The request is never applied.
+F There is nowhere to keep data.
+F Totals must be maintained by hand.
+F Users cannot see changes.
+M All state belongs in a global store.|F|Keep it as local as possible.
+M Filter settings in the URL can be shared.|T|Links restore the view.
+M Server data never goes stale once fetched.|F|It can change elsewhere.
+A What is immutability here?|Creating new values instead of editing old ones.
+A Why derive?|To avoid values disagreeing.
+@vdom
+D React compares the new element tree with the previous one. Different element types replace the subtree; same type updates attributes; list children are matched by key.
+D This is a heuristic chosen to be fast, not a perfect minimum. Rendering a component does not mean the DOM changed.
+E Old list keys a, b. New: z, a, b.
+E With stable keys: insert z only.
+E With index keys: item 0 seems to change from a to z.
+E Each row is rewritten and input text can stick to the wrong row.
+E Use ids as keys.
+F Nothing triggers comparison.
+F There is no new description.
+F There is nothing to compare against.
+F Changes are unknown.
+F Differences are found but not applied.
+M The virtual DOM is always faster than direct DOM code.|F|Careful manual updates can be faster.
+M A re-render may cause no DOM change.|T|If the output is the same.
+M Array index keys are always safe.|F|Not when items move.
+A What is reconciliation?|Comparing trees to decide updates.
+A What does memo do?|Skips re-rendering when inputs are unchanged.
+@rendering
+D Pipeline: parse HTML and CSS, build trees, layout, paint, composite. CSS and synchronous scripts can delay the first paint.
+D Server rendering shows content sooner; hydration then adds interactivity. Measure with largest contentful paint, interaction delay and layout shift.
+E Blocking script in the head adds 800 ms.
+E Mark it defer.
+E HTML parsing continues.
+E Content appears sooner.
+E The script runs after parsing.
+F No HTML is produced or served.
+F Nothing can display the response.
+F There is no structure to style.
+F Positions are unknown.
+F Nothing becomes visible.
+M Animating transform is usually cheaper than animating width.|T|It often avoids layout.
+M SSR pages are interactive the moment they appear.|F|They need JavaScript to hydrate.
+M Static generation suits per-user dashboards best.|F|Those are personalised at runtime.
+A What is layout shift?|Content moving unexpectedly as it loads.
+A What is lazy loading?|Loading resources only when needed.
+@fe-arch
+D Common layering: pages, feature modules, shared UI, data access. Dependencies should point one way.
+D Route-level code splitting keeps the first load small. Add structure when pain appears, not in advance.
+E One 900 KB bundle.
+E Split an admin area used by 2% of users.
+E Main bundle drops to 500 KB (example).
+E Admin code loads on visiting it.
+E Most users download less.
+F There is no screen.
+F Screens have no shared data or rules.
+F Components call servers ad hoc.
+F Users cannot move between views.
+F Code cannot be packaged.
+M More layers always improve maintainability.|F|Excess indirection hurts.
+M Code splitting can shrink first load.|T|Less is fetched up front.
+M Every app needs micro frontends.|F|Rarely.
+A What is a design system?|Shared components and rules.
+A Why one API layer?|Errors, auth and URLs are handled in one place.

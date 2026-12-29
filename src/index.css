@@ -1,0 +1,31 @@
+/* Layout: mobile-first single column, lesson as a stepper, one graph panel with an inspector under it (beside it on wide screens). Dark only, by request. */
+@import "tailwindcss";
+@theme {
+  --color-bg: #0b0f1a; --color-panel: #121829; --color-raise: #1a2238; --color-line: #27314d;
+  --color-ink: #e8ecf8; --color-mute: #95a0bd;
+  --color-blue: #5b8cff; --color-violet: #a78bfa; --color-cyan: #38d6e8;
+  --color-good: #4ade80; --color-warm: #fb9a5b;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-display: "Space Grotesk", Inter, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+:root { color-scheme: dark; background: var(--color-bg); }
+body { margin: 0; background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); line-height: 1.6; overflow-wrap: break-word; }
+h1,h2,h3 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 2px; }
+@layer components {
+  .card { @apply rounded-xl border border-line bg-panel p-4; min-width: 0; }
+  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line bg-raise px-4 text-sm font-medium cursor-pointer; }
+  .btn:disabled { @apply opacity-40 cursor-default; }
+  .btn-primary { @apply border-blue bg-blue text-bg font-semibold; }
+  .chip { @apply inline-flex min-h-8 items-center rounded-full border border-line px-3 text-xs text-mute cursor-pointer; }
+  .chip-on { @apply border-cyan text-cyan; }
+  .field { @apply min-h-11 w-full rounded-lg border border-line bg-raise px-3 text-ink; }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+}
+input[type=range] { accent-color: var(--color-violet); width: 100%; height: 28px; }
+.flow { stroke-dasharray: 6 8; animation: flow .5s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -14; } }
+@media (prefers-reduced-motion: reduce) { .flow, .dot { animation: none; } .dot { display: none; } }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--color-bg); z-index: 20; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }

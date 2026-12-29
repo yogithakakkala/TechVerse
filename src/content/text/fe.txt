@@ -1,0 +1,916 @@
+@html
+W Documents need structure that browsers, search engines and screen readers understand.
+H Every web page.
+L Describes structure only; styling and behaviour come from CSS and JavaScript.
+N HTML file|Text with tags.
+N Parser|Reads it.
+N DOM tree|Objects.
+N Rendered page|What you see.
+S 0>1|Load|The browser receives the file.
+S 1>2|Parse|Tags become nodes.
+S 2>3|Render|Styles apply and pixels are drawn.
+S 1>1|Recover|Mistakes are handled by defined rules.
+U Websites|Content.
+U Email|Formatted messages.
+U Accessibility|Semantic tags.
+X <main>
+X   <h1>Title</h1>
+X   <a href="/about">About</a>
+X </main>
+V CSS
+C Role|Structure and meaning|Appearance
+C Example|<h1>|font-size
+C Alone|Readable|Does nothing
+Q Which is semantic?|<nav>|<div class="x">|<b> for headings|It states its purpose.
+Q img needs?|alt text|a colour|a script|For accessibility.
+Q HTML is?|A markup language|A database|A server|It marks up content.
+P Build a page outline.
+T Add header, main and footer.
+T Add a list.
+T Check headings are ordered.
+@css
+W Mixing appearance into content made sites hard to change.
+H Styling and layout on the web.
+L Global cascade can cause surprises in large projects.
+N Stylesheet|Rules.
+N Selector match|Which elements.
+N Cascade|Which rule wins.
+N Layout|Sizes and positions.
+N Paint|Pixels.
+S 0>1|Match|Selectors find elements.
+S 1>2|Resolve|Origin, specificity and order decide.
+S 2>3|Lay out|Box model, flex and grid.
+S 3>4|Paint|Colours and text are drawn.
+U Responsive design|Adapt to screens.
+U Themes|Dark mode.
+U Animation|Transitions.
+X .card { padding: 1rem; display: flex; gap: 8px; }
+X @media (max-width: 500px) {
+X   .card { flex-direction: column; }
+X }
+V HTML
+C Job|Presentation|Structure
+C Unit|Rule|Element
+C Change look|Here|Avoid
+Q Which is more specific?|#main|.main|div|Ids outrank classes.
+Q The box model includes?|Content, padding, border, margin|Only content|Only colour|Each takes space.
+Q Flexbox suits?|One-dimensional layouts|Databases|Routing|Rows or columns.
+P Style a card.
+T Add padding and a border.
+T Lay items in a row.
+T Stack them on narrow screens.
+@javascript
+W Pages were static. Scripting made them respond.
+H Interactive web pages, and servers through Node.
+L Loose typing allows subtle bugs; one main thread can be blocked.
+N Event|Click or timer.
+N Task queue|Waits.
+N Event loop|Picks the next task.
+N Call stack|Runs code.
+N Page update|Visible change.
+S 0>1|Queue|The browser queues the callback.
+S 1>2|Wait|Until the stack is empty.
+S 2>3|Run|The function executes.
+S 3>4|Update|DOM changes are rendered.
+U Web apps|Interactivity.
+U Servers|Node.js.
+U Mobile|Cross-platform frameworks.
+X button.addEventListener('click', async () => {
+X   const r = await fetch('/data');
+X   show(await r.json());
+X });
+V Java
+C Relation|Unrelated despite name|Different language
+C Typing|Dynamic|Static
+C Home|Browsers and Node|JVM
+Q === compares?|Value and type|Only type|Addresses of numbers|No coercion.
+Q await does?|Pauses that async function|Freezes the browser|Deletes a promise|Other work continues.
+Q typeof 'a' is?|string|text|char|Primitive type.
+P Predict the order.
+T Log A, set a zero timeout logging B, log C.
+T Guess the output.
+T Explain with the queue.
+@dom
+W Scripts need a structured way to read and change the page.
+H Any dynamic web behaviour.
+L Frequent large updates can be slow and manual syncing is error prone.
+N HTML|Source text.
+N Document node|Root.
+N Element nodes|Tree.
+N Script|Reads and changes.
+N Screen|Re-rendered.
+S 0>1|Parse|A tree is created.
+S 1>2|Branch|Elements nest as children.
+S 3>2|Change|Query and modify nodes.
+S 2>4|Redraw|The browser updates what changed.
+U Forms|Validation messages.
+U Menus|Show and hide.
+U Frameworks|Built on it.
+X const el = document.querySelector('#total');
+X el.textContent = '42';
+V HTML source
+C Form|Live objects|Text
+C Changes|By script|Not after load
+C Reflects|Current state|Original file
+Q textContent is safer than innerHTML for user input because?|It does not parse markup|It is shorter|It runs scripts|Avoids injection.
+Q The DOM is?|A tree of objects|A database|A protocol|Nodes and children.
+Q querySelector returns?|The first match|All matches|The last match|Use querySelectorAll for all.
+P Draw a tree.
+T Take a heading and list.
+T Draw parents and children.
+T Say which node you would change.
+@react
+W Keeping the screen in sync with data by hand gets messy.
+H Interactive apps with changing state.
+L Adds build tooling and concepts that static pages do not need.
+N State|Current data.
+N Components|Functions returning UI.
+N Element tree|Description of the screen.
+N Reconcile|Compare with previous.
+N DOM|Real page.
+S 0>1|Render|Components run with state.
+S 1>2|Describe|JSX yields elements.
+S 2>3|Compare|Find differences.
+S 3>4|Commit|Apply minimal changes.
+S 4>0|Events|User actions update state.
+U Dashboards|Live data.
+U Web apps|Complex UI.
+U Mobile|React Native.
+X function Counter() {
+X   const [n, setN] = useState(0);
+X   return <button onClick={() => setN(n + 1)}>{n}</button>;
+X }
+V Plain DOM code
+C Style|Declarative|Imperative
+C Updates|Automatic from state|Manual
+C Setup|Build step typical|None
+Q Changing state causes?|A re-render|A page reload|Nothing|UI follows state.
+Q Keys in lists help?|Identify items between renders|Encrypt them|Sort them|Stable identity.
+Q React is?|A UI library|A server OS|A database|It builds interfaces.
+P Plan components.
+T Sketch a to-do screen.
+T Split into components.
+T Decide where state lives.
+@components
+W Large interfaces are manageable as small reusable parts.
+H Any component-based UI.
+L Too many tiny components or deep prop passing hurts clarity.
+N Parent|Owns data.
+N Props|Inputs.
+N Child|Renders them.
+N Local state|Private data.
+N Callback|Child to parent.
+S 0>1|Pass|Parent sends props.
+S 1>2|Render|Child displays them.
+S 3>2|Remember|Child keeps its own state.
+S 2>4|Event|Child calls a function.
+S 4>0|Update|Parent changes and re-renders.
+U Buttons|Reuse.
+U Cards|Repeated lists.
+U Design systems|Consistency.
+X function Hello({ name }) {
+X   return <p>Hello {name}</p>;
+X }
+V Page templates
+C Unit|Small and composable|Whole page
+C State|Can hold it|Usually none
+C Reuse|High|Low
+Q Props should be?|Read-only in the child|Edited freely|Global|Data flows down.
+Q Child informs parent by?|Calling a passed function|Editing props|Reloading|Callbacks.
+Q A good component?|Has one clear job|Does everything|Has no inputs ever|Focus.
+P Split a product card.
+T Name the parts.
+T List props.
+T Add one callback.
+@state
+W Data changes over time and many parts of the screen depend on it.
+H Every interactive app.
+L Global stores add ceremony; duplicated state drifts.
+N User action|A click.
+N Update|Set new value.
+N Store|Holds state.
+N Derived values|Computed.
+N View|Shows it.
+S 0>1|Trigger|An event asks for change.
+S 1>2|Replace|State is updated immutably.
+S 2>3|Derive|Totals are computed, not stored.
+S 3>4|Render|The view reflects it.
+S 4>0|Interact|The cycle repeats.
+U Carts|Items and totals.
+U Forms|Input values.
+U Auth|Current user.
+X const total = items.reduce((s, i) => s + i.price, 0);
+V Server data cache
+C Owner|The app|The server
+C Freshness|Always current locally|Can be stale
+C Tools|useState, stores|Query libraries
+Q Where to put shared state?|Nearest common parent or a store|In CSS|In both copies|One source of truth.
+Q Derived values should be?|Calculated|Stored separately|Random|Avoids mismatch.
+Q Why not mutate in place in React?|Changes may not be detected|It is illegal JavaScript|It deletes the DOM|New references signal updates.
+P Model a cart.
+T List the state.
+T List derived values.
+T Name the actions.
+@vdom
+W Direct DOM updates everywhere are hard to manage.
+H Understanding how React updates the page.
+L Comparing trees has a cost; it is not automatically faster than careful manual updates.
+N New state|Trigger.
+N New tree|Description.
+N Old tree|Previous.
+N Diff|Find changes.
+N DOM|Apply them.
+S 0>1|Render|Build a new description.
+S 2>3|Recall|The previous one is kept.
+S 1>3|Compare|Type and keys guide matching.
+S 3>4|Patch|Only differences touch the DOM.
+U React|Reconciliation.
+U Vue|Similar idea.
+U Lists|Keys matter.
+V Real DOM
+C Nature|Plain objects|Browser objects
+C Cost to change|Cheap|May trigger layout
+C Visible|No|Yes
+Q The main benefit?|Declarative code with targeted updates|Zero cost|No JavaScript|You describe the result.
+Q Changing an element's type?|Replaces that subtree|Keeps it|Ignores it|Different types differ.
+Q Stable keys help?|Match list items|Style them|Cache images|Identity.
+P Diff by hand.
+T Write old list A, B.
+T Write new list B, C.
+T List DOM operations with keys.
+@rendering
+W Data must become pixels, and where that happens affects speed.
+H Choosing client, server or static rendering.
+L Each strategy trades server cost, first view speed and freshness.
+N Server|Can build HTML.
+N Browser|Receives it.
+N DOM and CSSOM|Parsed trees.
+N Layout|Geometry.
+N Paint|Pixels.
+S 0>1|Send|HTML arrives, full or minimal.
+S 1>2|Parse|Trees are built.
+S 2>3|Calculate|Positions and sizes.
+S 3>4|Draw|Paint and composite.
+U Blogs|Static.
+U Shops|Server rendered.
+U Dashboards|Client rendered.
+V Client-side rendering
+C HTML built|Server (SSR)|Browser
+C First view|Often sooner|Waits for JavaScript
+C Server load|Higher|Lower
+Q Hydration is?|Attaching behaviour to server HTML|Cooling servers|Compressing images|Makes it interactive.
+Q Static generation builds?|At build time|On every click|Never|Pages are prebuilt.
+Q Layout computes?|Sizes and positions|Passwords|SQL|Geometry.
+P Choose strategies.
+T Pick three pages.
+T Choose a method each.
+T Justify.
+@fe-arch
+W Big front ends become tangled without structure.
+H Apps maintained by teams over time.
+L Over-engineering small apps wastes effort.
+N UI components|Presentation.
+N State layer|Data and rules.
+N API client|Talks to backend.
+N Router|Pages.
+N Build tool|Bundles.
+S 3>0|Navigate|A route picks a screen.
+S 0>1|Use state|Components read data.
+S 1>2|Fetch|The client requests it.
+S 2>1|Store|Results update state.
+S 4>0|Ship|Code is bundled and split.
+U Large apps|Clear boundaries.
+U Teams|Parallel work.
+U Testing|Isolated layers.
+X src/
+X   features/cart/
+X   shared/ui/
+X   api/
+V Single file page
+C Size fit|Large apps|Small demos
+C Boundaries|Clear|None
+C Setup|More|Minimal
+Q Separate API calls because?|Changes stay in one place|It is required by HTML|It adds colour|Isolation.
+Q Code splitting does?|Loads code when needed|Splits the screen|Removes tests|Smaller first load.
+Q Organise by?|Features, when it helps ownership|File size only|Alphabet|Related code together.
+P Plan folders.
+T Choose an app.
+T List features.
+T Draw the layers.
+@cloud
+W Buying hardware for peak demand is slow and wasteful.
+H Variable load, fast setup, global reach.
+L Costs can surprise, and you depend on a provider.
+N You|Request resources.
+N Cloud API|Provisions.
+N Data centre|Physical hardware.
+N Services|Compute, storage, databases.
+N Users|Use your app.
+S 0>1|Ask|Through a console or code.
+S 1>2|Allocate|Capacity is assigned.
+S 2>3|Run|Your services start.
+S 4>3|Serve|Users reach them.
+S 3>0|Bill|Usage is metered.
+U Startups|No hardware.
+U Scaling|Handle spikes.
+U Backups|Offsite storage.
+V Own servers
+C Upfront cost|Low|High
+C Control|Shared with provider|Full
+C Scaling|Minutes|Weeks
+Q IaaS gives?|Virtual machines, storage, networks|Finished email app|Only documents|Infrastructure.
+Q Shared responsibility?|You still secure your data and config|Provider does everything|Nobody does|Both have duties.
+Q Autoscaling?|Adds or removes capacity by demand|Writes code|Removes bills|Elasticity.
+P Sketch a deployment.
+T List what your app needs.
+T Map each to a service type.
+T Note one cost risk.
+@vm
+W One physical server often sat mostly idle, and apps interfered with each other.
+H Strong isolation or different operating systems on shared hardware.
+L Each VM carries a full OS, using more memory and start time.
+N Hardware|Physical machine.
+N Hypervisor|Shares it.
+N Guest OS|Per VM.
+N Application|Inside the guest.
+S 0>1|Virtualise|The hypervisor presents virtual hardware.
+S 1>2|Boot|Each guest OS starts.
+S 2>3|Run|Apps execute as usual.
+S 3>0|Use resources|Access is mediated to real hardware.
+U Cloud instances|Rented VMs.
+U Testing|Other systems.
+U Legacy|Old software.
+V Containers
+C Includes|Full guest OS|App and libraries
+C Isolation|Stronger|Process level
+C Start|Slower|Fast
+Q The hypervisor does?|Runs and isolates VMs|Writes apps|Routes email|Shares hardware.
+Q Each VM has?|Its own OS kernel|No OS|The host's processes|Full guest.
+Q Good reason for a VM?|Run another operating system|Smallest possible size|Fastest start|Separate kernels.
+P Compare.
+T Read the table in the container lab.
+T Name one case for each.
+T Explain your choice.
+@containers
+W Software behaved differently on each machine.
+H Packaging services consistently.
+L Share the host kernel, so isolation is weaker than a VM, and state is not persistent by default.
+N Image|Packaged files.
+N Container runtime|Starts it.
+N Isolated process|Own view of files and network.
+N Host kernel|Shared.
+S 0>1|Start|The runtime unpacks layers.
+S 1>2|Isolate|Namespaces separate, cgroups limit.
+S 2>3|Run|System calls go to the host kernel.
+S 1>0|Reuse|Many containers come from one image.
+U Microservices|One per service.
+U CI|Clean builds.
+U Development|Same setup.
+X docker run --rm -m 256m alpine echo hi
+V Virtual machines
+C Kernel|Shared|Separate
+C Overhead|Low|Higher
+C Start|Quick|Slower
+Q Containers share?|The host kernel|A full guest OS|The same files always|That makes them light.
+Q cgroups do?|Limit resources|Draw graphs|Sign code|CPU and memory limits.
+Q Data written inside a removed container?|Is lost unless stored in a volume|Is kept forever|Moves to the image|Use volumes.
+P Manage containers.
+T Run two from one image.
+T Stop one.
+T Explain what stayed.
+@docker
+W Containers existed but were hard to build and share.
+H Developing, testing and shipping services.
+L Not a security boundary on its own; images need updating.
+N Dockerfile|Build recipe.
+N Image|Read-only layers.
+N Registry|Stores images.
+N Host|Pulls them.
+N Container|Running instance.
+S 0>1|docker build|Each instruction adds to the image.
+S 1>2|docker push|Upload to a registry.
+S 2>3|docker pull|Download elsewhere.
+S 3>4|docker run|A container starts.
+U Deploys|Same artefact everywhere.
+U Local databases|One command.
+U CI/CD|Build and test.
+X FROM node:22-alpine
+X WORKDIR /app
+X COPY . .
+X RUN npm ci
+X CMD ["node", "server.js"]
+V Image vs container
+C Docker image|Template|Running instance
+C Changes|Immutable|Writable layer
+C Count|One|Many from it
+Q An image is?|A read-only template|A running process|A server rack|Containers come from it.
+Q A registry is?|A store for images|A CPU part|A log file|Push and pull.
+Q Layer caching speeds?|Rebuilds|Networks of users|Screens|Unchanged layers are reused.
+P Run the Docker lab.
+T Pull nginx.
+T Run two containers.
+T Try removing the image and explain.
+@kubernetes
+W Running many containers across machines by hand is fragile.
+H Many services needing scaling and self-healing.
+L Complex to operate; overkill for small apps.
+N You|Declare desired state.
+N API server|Stores it.
+N Scheduler|Picks nodes.
+N Node agent|Runs pods.
+N Pods|Your containers.
+S 0>1|Apply|Submit YAML.
+S 1>2|Schedule|Unassigned pods get a node.
+S 2>3|Assign|The node agent is told.
+S 3>4|Start|Containers run.
+S 4>1|Reconcile|If one dies, controllers replace it.
+U Large backends|Scaling.
+U Rolling updates|No downtime goal.
+U Batch jobs|Scheduling.
+X kind: Deployment
+X spec:
+X   replicas: 3
+V Docker alone
+C Scope|Cluster|One host
+C Self-healing|Yes|Restart policy only
+C Effort|High|Low
+Q A pod is?|The smallest deployable unit|A virtual disk|A language|One or more containers.
+Q Desired state means?|You say what should exist|You run each step|Nothing changes|Controllers converge.
+Q A pod crashes in a Deployment?|A replacement is created|All stop|Nothing|Reconciliation.
+P Plan replicas.
+T Choose a service.
+T Set replica count.
+T Say what health check you need.
+@cicd
+W Infrequent manual releases cause big risky changes.
+H Any team shipping software.
+L Only as good as the tests; pipelines need upkeep.
+N Commit|A change.
+N Build|Compile and package.
+N Test|Automated checks.
+N Artifact|Versioned output.
+N Deploy|Release.
+S 0>1|Push|The pipeline starts.
+S 1>2|Verify|Tests run.
+S 2>3|Package|Only passing builds continue.
+S 3>4|Release|Automatically or after approval.
+S 4>0|Learn|Monitoring feeds the next change.
+U Web apps|Frequent releases.
+U Libraries|Publish packages.
+U Infrastructure|Apply changes.
+X on: push
+X jobs:
+X   test:
+X     runs-on: ubuntu-latest
+X     steps:
+X       - uses: actions/checkout@v4
+X       - run: npm ci && npm test
+V Continuous deployment
+C CD can mean|Delivery: ready to release|Deployment: released automatically
+C Human gate|Often|None
+C Needs|Reliable tests|Very strong tests
+Q A failing test should?|Stop the release|Be ignored|Deploy faster|The gate.
+Q CI means?|Integrating changes often with checks|Cloud invoice|Code ink|Continuous integration.
+Q Build once and?|Promote the same artifact|Rebuild differently each stage|Edit on the server|Consistency.
+P Design a pipeline.
+T List stages.
+T Add a test gate.
+T Plan a rollback.
+@git
+W Teams need history, parallel work and a way to undo.
+H All code and many text projects.
+L Large binary files are awkward, and history rewriting can confuse others.
+N Working files|Your edits.
+N Staging area|Next commit.
+N Local repository|History.
+N Remote (GitHub)|Shared copy.
+S 0>1|git add|Choose changes.
+S 1>2|git commit|Record a snapshot.
+S 2>3|git push|Share it.
+S 3>2|git fetch|Get others' commits.
+S 2>0|git switch or merge|Update your files.
+U Collaboration|Pull requests.
+U Releases|Tags.
+U Debugging|Find when it broke.
+X git switch -c feature
+X git add .
+X git commit -m "Add search"
+X git push -u origin feature
+V GitHub
+C What|Git: version control tool|Hosting service
+C Works offline|Yes|No
+C Adds|History and branches|Reviews and issues
+Q A commit is?|A snapshot with a message|A server|A branch name only|Recorded history.
+Q A branch is?|A movable pointer to a commit|A copy of the disk|A user|Lightweight.
+Q A merge conflict means?|Changes overlap and need a choice|Git crashed|Files were lost|You resolve it.
+P Practise branching.
+T Commit twice.
+T Branch and commit on both.
+T Merge and explain the graph.
+@deploy
+W Code on your laptop helps nobody until it runs where users can reach it.
+H Every release.
+L Releases can fail; plan rollback and monitoring.
+N Source code|Your app.
+N Build|Production output.
+N Host|Server or platform.
+N Domain and TLS|Address and security.
+N Users|Visitors.
+S 0>1|Build|Create optimised files or an image.
+S 1>2|Upload|Put it on the host.
+S 2>3|Route|Point the domain and enable HTTPS.
+S 3>4|Serve|Users arrive.
+S 4>2|Monitor|Watch errors and roll back if needed.
+U Static sites|Simple hosting.
+U APIs|Containers.
+U Mobile|App stores.
+X npm ci && npm run build
+V Development run
+C Errors shown|Hidden from users|Detailed
+C Speed|Optimised|Fast reload
+C Secrets|Managed securely|Local files
+Q Blue-green deployment?|Switch between two environments|Paint servers|Delete old data|Quick rollback.
+Q Secrets belong?|In a secret store or environment|In the public repo|In the page|Keep them private.
+Q After deploying?|Monitor|Forget|Delete logs|Catch problems.
+P Write a checklist.
+T Add a build step.
+T Add a health check.
+T Add rollback.
+@lb
+W One server has limited capacity and can fail.
+H Two or more instances of a service.
+L The balancer itself needs redundancy; sticky sessions complicate it.
+N Clients|Requests.
+N Load balancer|Chooses.
+N Server A|Instance.
+N Server B|Instance.
+S 0>1|Arrive|One public address.
+S 1>2|Send one|By round robin or load.
+S 1>3|Send next|Spread the work.
+S 2>1|Health check|Unhealthy servers are removed.
+S 1>0|Return|The response goes back.
+U Web apps|Scale out.
+U Updates|Drain and replace.
+U Databases|Read replicas.
+X upstream app {
+X   server a:3000;
+X   server b:3000;
+X }
+V DNS round robin
+C Health aware|Yes (balancer)|Usually not
+C Change speed|Immediate|Cached
+C Detail|Per request or connection|Per lookup
+Q A server fails its health check?|No new traffic goes to it|It gets more|All stop|Protects users.
+Q Round robin means?|Take turns|Always the first|Random disk|Simple rotation.
+Q Sticky sessions?|Keep a user on one server|Glue cables|Encrypt|Affinity.
+P Break a server.
+T Send ten requests.
+T Turn one server off.
+T Compare strategies.
+@microservices
+W Large single applications can be hard to change and scale by part.
+H Large teams with clear domain boundaries.
+L Network failures, data consistency and operations get much harder.
+N Gateway|Entry point.
+N Orders service|Own data.
+N Payments service|Own data.
+N Message queue|Async events.
+N Email service|Reacts.
+S 0>1|Request|An order arrives.
+S 1>2|Call|Ask to charge.
+S 2>1|Reply|Payment result.
+S 1>3|Publish|Order placed event.
+S 3>4|Consume|Email is sent later.
+U Large platforms|Independent teams.
+U Scaling hot spots|One service.
+U Mixed tech|Where justified.
+V Monolith
+C Deploy|Per service|All together
+C Calls|Over network|In process
+C Good start|Rarely|Often
+Q A main cost?|Distributed system complexity|No scaling|Single codebase|Network and data issues.
+Q Each service ideally?|Owns its data|Shares all tables|Has no API|Loose coupling.
+Q A queue helps?|Decouple services in time|Remove failures entirely|Draw UI|Async work.
+P Split an app.
+T List domains.
+T Pick one to separate.
+T Say how they talk.
+@model-deploy
+W A trained model helps only when software can use it.
+H When predictions are needed in a product.
+L Latency, cost and drift need ongoing care.
+N Trained model|Weights.
+N Model server|Loads it.
+N API|Receives inputs.
+N Application|Uses results.
+N Monitoring|Watches quality.
+S 0>1|Load|The server holds the model.
+S 3>2|Request|The app sends features.
+S 2>1|Predict|Same preprocessing as training.
+S 1>3|Respond|A prediction returns.
+S 1>4|Record|Track latency and drift.
+U Recommendations|Online.
+U Fraud checks|Real time.
+U Reports|Batch scoring.
+X @app.post("/predict")
+X def predict(item: Item):
+X     return {"y": float(model.predict([item.x])[0])}
+V Batch inference
+C When|On request|On schedule
+C Latency|Must be low|Flexible
+C Cost|Always on|Per job
+Q Training/serving skew is?|Different processing in each|A tilted screen|Extra data|Causes bad predictions.
+Q Data drift means?|Live inputs change over time|Disks move|Code is renamed|Accuracy can fall.
+Q Version models to?|Roll back and trace|Save fonts|Skip tests|Reproducibility.
+P Plan serving.
+T Choose online or batch.
+T Define the input schema.
+T Pick two metrics to watch.
+@mlops
+W Models decay and manual notebooks cannot be reproduced.
+H Models in production that are retrained.
+L Tooling overhead is not worth it for one-off analyses.
+N Data|Versioned.
+N Training pipeline|Automated.
+N Evaluation gate|Must pass.
+N Registry|Model versions.
+N Production|Serving.
+S 0>1|Ingest|New data is validated.
+S 1>2|Evaluate|Compare with the current model.
+S 2>3|Register|Only better models are stored for release.
+S 3>4|Deploy|Roll out gradually.
+S 4>0|Monitor|Drift triggers the next cycle.
+U Fraud|Frequent retraining.
+U Forecasting|Scheduled runs.
+U Regulated work|Audit trail.
+V DevOps
+C Versions|Code, data and models|Code and config
+C Testing|Data and quality checks|Software tests
+C Decay|Models drift|Code stays same
+Q What must be versioned?|Data, code and model|Only code|Nothing|To reproduce results.
+Q The evaluation gate?|Blocks worse models|Opens all|Deletes data|Quality control.
+Q Drift detection leads to?|Investigation or retraining|Ignoring|Removing tests|Keep quality.
+P Draw a pipeline.
+T Add a data check.
+T Set a pass mark.
+T Plan rollback.
+@collection
+W Analysis and models need data that represents the real situation.
+H The start of any data project.
+L Bias, gaps and privacy duties begin here.
+N Sources|Apps, sensors, forms.
+N Ingestion|Brings it in.
+N Raw storage|Unchanged copy.
+N Quality check|Spot problems.
+S 0>1|Capture|Events are emitted.
+S 1>2|Store|Keep raw records.
+S 2>3|Inspect|Check completeness.
+S 3>0|Fix at source|Improve what is collected.
+U Product analytics|Usage events.
+U IoT|Sensor readings.
+U Surveys|Opinions.
+X event = {"user": 7, "type": "click",
+X          "ts": "2026-01-05T10:00:00Z"}
+V Data cleaning
+C When|At the start|After collection
+C Aim|Get the right data|Fix what you got
+C Failure|Missing population|Residual errors
+Q Sampling bias is?|Data not representing the population|Too much disk|Fast sensors|Conclusions mislead.
+Q Collect personal data?|Only what is needed, lawfully|Everything|Secretly|Privacy.
+Q Keep raw data to?|Reprocess later|Confuse|Skip checks|Recovery.
+P Plan a collection.
+T State the question.
+T List fields.
+T Note one bias risk.
+@cleaning
+W Duplicates, gaps and typos distort results.
+H Before analysis or training.
+L Cleaning choices can introduce bias; record them.
+N Raw data|Messy.
+N Profile|Count problems.
+N Fix|Rules applied.
+N Validate|Check again.
+N Clean data|Usable.
+S 0>1|Examine|Missing values, ranges, duplicates.
+S 1>2|Correct|Standardise, fill or drop.
+S 2>3|Test|Assert expectations.
+S 3>2|Repeat|If checks fail.
+S 3>4|Publish|Store the clean version.
+U Customer lists|Deduplicate.
+U Sensors|Remove impossible values.
+U Finance|Unify formats.
+X df = df.drop_duplicates()
+X df["city"] = df["city"].str.strip().str.title()
+X df = df[df["age"].between(0, 120)]
+V Preprocessing for ML
+C Aim|Correct data|Fit model input
+C Example|Fix typos|Scale values
+C Use|Any analysis|Modelling
+Q Delete every outlier?|No, check if it is real|Yes|Only large ones|It may matter.
+Q Keep raw data?|Yes|No|Only screenshots|To redo steps.
+Q 'pune ' and 'Pune' should be?|Standardised|Two cities|Deleted|Same value.
+P Clean a list.
+T Write five messy rows.
+T Define rules.
+T Apply them.
+@dataviz
+W Patterns hide in tables and show in pictures.
+H Exploring and communicating data.
+L Poor scales or chart choices mislead.
+N Question|What to show.
+N Data|Prepared values.
+N Encoding|Position, length, colour.
+N Chart|The picture.
+N Reader|Draws conclusions.
+S 0>2|Choose form|Trend, comparison or distribution.
+S 1>2|Map values|Columns to visual channels.
+S 2>3|Draw|With labelled axes.
+S 3>4|Read|Check the message is right.
+U Dashboards|Monitoring.
+U Reports|Communicate.
+U Exploration|Find errors.
+X plt.plot(months, sales)
+X plt.ylabel("Sales (units)")
+V Table
+C Best for|Patterns|Exact values
+C Speed|Quick to scan|Slower
+C Detail|Less|More
+Q Bars for comparison should start at?|Zero|The smallest value|Any value|Length encodes size.
+Q Trend over time?|Line chart|Pie chart|Single number|Shows change.
+Q Label axes with?|Units|Jokes|Nothing|Meaning needs units.
+P Sketch a chart.
+T Pick a question.
+T Choose a chart.
+T Label axes.
+@pipelines
+W Manual copying breaks and is not repeatable.
+H Regular data movement and transformation.
+L Failures and schema changes need monitoring and retries.
+N Source|Where data starts.
+N Scheduler|Triggers runs.
+N Transform|Processing steps.
+N Destination|Where it lands.
+N Alerts|On failure.
+S 1>0|Trigger|On time or event.
+S 0>2|Extract|Data flows in.
+S 2>3|Load|Results are written.
+S 2>4|Watch|Errors notify someone.
+U Reports|Nightly.
+U ML features|Fresh inputs.
+U Sync|Between systems.
+V Manual export
+C Repeatable|Yes|No
+C Errors|Logged|Easy to miss
+C Setup|More|None
+Q Idempotent step means?|Rerunning gives the same result|Runs once ever|Is random|Safe retries.
+Q Streaming differs from batch by?|Processing events continuously|Using no code|Being offline|Lower delay.
+Q A schema change upstream?|Can break later steps|Is harmless always|Speeds runs|Validate inputs.
+P Design a pipeline.
+T Name source and target.
+T Add one check.
+T Plan a retry.
+@etl
+W Data from many systems must be made consistent before analysis.
+H Loading a warehouse from operational sources.
+L Transforming before loading can lose raw detail.
+N Sources|Apps and files.
+N Extract|Pull data.
+N Transform|Clean and reshape.
+N Load|Write to target.
+N Warehouse|For analysis.
+S 0>1|Extract|Read new records.
+S 1>2|Transform|Fix types, join, aggregate.
+S 2>3|Load|Insert or update.
+S 3>4|Serve|Analysts query.
+U Sales reporting|Combine regions.
+U Migration|Move systems.
+U Compliance|Standard records.
+X rows = extract()
+X rows = [clean(r) for r in rows if r["id"]]
+X load(rows, "sales")
+V ELT
+C Order|Transform then load|Load then transform
+C Raw kept|Often not|Yes
+C Compute|Separate engine|In the warehouse
+Q T in ETL is?|Transform|Transfer|Test|The middle step.
+Q Incremental load?|Only new or changed data|Everything always|Nothing|Cheaper.
+Q ELT suits?|Powerful warehouses|No storage|Paper files|Transform in place.
+P Write steps.
+T Choose two sources.
+T Define a transform.
+T Name the key for updates.
+@warehouse
+W Analytics queries would slow the live application database.
+H Reporting across large history and many sources.
+L Not for high-rate single-row updates; data may lag.
+N Operational DBs|Live systems.
+N ETL or ELT|Moves data.
+N Fact table|Events and measures.
+N Dimension tables|Descriptions.
+N Reports|Queries.
+S 0>1|Copy|Regularly extract.
+S 1>2|Load facts|One row per event.
+S 1>3|Load dimensions|Dates, products, stores.
+S 2>4|Aggregate|Columnar storage scans few columns.
+U Business reports|Trends.
+U Finance|History.
+U Product|Cohorts.
+X SELECT d.month, SUM(f.total)
+X FROM sales f JOIN dates d ON d.id = f.date_id
+X GROUP BY d.month;
+V Operational database
+C Workload|Large reads|Many small writes
+C Layout|Often columnar|Row based
+C History|Long|Current
+Q A star schema has?|A fact table with dimensions|Only one column|A ring of servers|Common design.
+Q Columnar storage helps?|Aggregations over few columns|Single row updates|Email|Reads less.
+Q Why separate from live DB?|Avoid slowing the application|It is required by law|To lose data|Different workloads.
+P Design a star.
+T Pick an event.
+T List measures.
+T List three dimensions.
+@bigdata
+W Some data exceeds one machine's storage or processing time.
+H Very large or fast data where one machine truly cannot cope.
+L Distributed systems add cost and complexity; many datasets fit on one machine.
+N Large dataset|Too big.
+N Partitions|Split pieces.
+N Workers|Process in parallel.
+N Shuffle|Regroup by key.
+N Result|Combined.
+S 0>1|Partition|Divide the data.
+S 1>2|Map|Each worker processes its piece.
+S 2>3|Shuffle|Move related records together.
+S 3>4|Reduce|Combine into answers.
+U Web logs|Huge volume.
+U Telemetry|High rate.
+U Science|Large experiments.
+V One machine
+C Scale|Add nodes|Limited
+C Complexity|High|Low
+C Failures|Expected, handled|Stop the job
+Q The often quoted Vs include?|Volume, velocity, variety|Voice, video, vinyl|Value only|Common framing.
+Q Shuffle is expensive because?|Data crosses the network|It sorts fonts|It is random noise|Network and disk.
+Q First ask?|Would one machine do?|How many clusters?|Which logo?|Avoid needless complexity.
+P Count words at scale.
+T Split a text in three.
+T Count each part.
+T Merge the counts.
+@spark
+W Earlier batch systems wrote to disk between every step. Spark keeps more in memory and offers a simpler API.
+H Large batch processing, SQL and streaming on a cluster.
+L Memory hungry and overkill for small data.
+N Driver|Your program.
+N Execution plan|Lazy graph.
+N Cluster manager|Gives resources.
+N Executors|Run tasks.
+N Result|Output.
+S 0>1|Describe|Transformations build a plan.
+S 0>2|Request|Ask for executors.
+S 1>3|Act|An action triggers tasks.
+S 3>3|Shuffle|Data moves for grouping.
+S 3>4|Collect|Results are written or returned.
+U ETL|Large transforms.
+U ML features|At scale.
+U Log analysis|Aggregations.
+X df = spark.read.parquet("sales/")
+X df.groupBy("city").sum("total").show()
+V Pandas
+C Runs on|A cluster or one machine|One machine
+C Evaluation|Lazy|Eager
+C Data size|Very large|Fits memory
+Q Lazy evaluation means?|Work waits for an action|Nothing ever runs|Slow code|Allows optimisation.
+Q Executors do?|Run tasks on partitions|Store passwords|Design UI|Parallel work.
+Q show() is?|An action|A transformation|A cluster|It triggers computation.
+P Plan a job.
+T Name input and output.
+T List transformations.
+T Mark the shuffle.
+@lakes
+W Warehouses need structure up front, but raw data may be useful later.
+H Keeping large varied raw data cheaply.
+L Without catalogues and governance it becomes a swamp.
+N Sources|Any format.
+N Object storage|Cheap files.
+N Catalog|What exists.
+N Query engine|Reads when needed.
+N Users|Analysts and ML.
+S 0>1|Dump raw|Store as is.
+S 1>2|Register|Record schema and owner.
+S 2>3|Discover|Engines find files.
+S 3>4|Apply schema on read|Structure at query time.
+U ML training|Raw history.
+U Logs|Archive.
+U Exploration|New questions.
+X s3://lake/events/year=2026/month=01/part-0.parquet
+V Data warehouse
+C Schema|On read|On write
+C Data|Any, raw|Curated
+C Cost of storage|Low|Higher
+Q Schema on read?|Structure applied when querying|Never any structure|Set at collection|Flexibility.
+Q A data swamp is?|An ungoverned lake|A fast warehouse|A network|Nobody can find or trust data.
+Q Partition by date to?|Read less data|Encrypt|Draw charts|Skip files.
+P Organise a lake.
+T Choose folder partitions.
+T List catalogue fields.
+T Set access rules.

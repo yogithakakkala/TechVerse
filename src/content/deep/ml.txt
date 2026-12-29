@@ -1,0 +1,268 @@
+@supervised
+D Training searches for a function that maps inputs to labels with low loss. Regression predicts numbers; classification predicts categories.
+D Success means generalising. Watch for noisy labels, classes that are rare and training data that differs from real use.
+E Data: flat size 40, 60, 80 m² with rent 20, 30, 40 thousand.
+E Pattern fitted: rent = 0.5 × size.
+E New flat of 70 m²: predict 35.
+E Actual rent is 37, so the error is 2.
+E A 500 m² flat is far outside the data; do not trust 250.
+F There is nothing to learn from.
+F No predictions can be made.
+F Errors are not measured.
+F Errors are known but nothing improves.
+F The model is never put to use.
+M More data always fixes bad labels.|F|Systematic label errors are learned too.
+M Extrapolating far beyond training data is risky.|T|The pattern may not hold.
+M High training accuracy proves the model works.|F|Test on unseen data.
+A Regression versus classification?|A number versus a category.
+A What is generalisation?|Performing well on data not seen in training.
+@unsupervised
+D Clustering groups similar points; dimensionality reduction such as PCA keeps the directions with most variation; anomaly detection flags what fits poorly.
+D With no labels, evaluation uses compactness measures and, more importantly, whether the result is useful and stable.
+E Customers: visits per month and spend.
+E Points form two clumps: (2, 500) and (12, 80).
+E Clustering returns group 0 and group 1.
+E You name them “rare big spenders” and “frequent small buyers”.
+E The algorithm never knew those names.
+F There is nothing to organise.
+F Points cannot be compared.
+F No grouping happens.
+F No output is formed.
+F Groups have numbers but no meaning.
+M Clusters are objective truths.|F|They depend on features, distance and settings.
+M Scaling features can change the clusters.|T|Distances change.
+M PCA needs labels.|F|It uses only the inputs.
+A Give a use of anomaly detection.|Spotting unusual transactions or sensor faults.
+A How would you validate clusters?|Check stability, compactness and usefulness to experts.
+@reinforcement
+D The problem is often modelled as a Markov decision process: states, actions, rewards and transitions. A value function estimates future reward; a policy picks actions.
+D Exploration versus exploitation is central. Discounting with γ makes nearer rewards count more.
+E Q(s, a) = 0, learning rate 0.5, γ = 0.9.
+E Take a, receive reward 1, next state's best Q is 2.
+E Target = 1 + 0.9 × 2 = 2.8.
+E New Q = 0 + 0.5 × (2.8 − 0) = 1.4.
+E Repeating this pulls Q toward the true value.
+F No one makes choices.
+F Actions have no consequences.
+F Nothing changes the state.
+F The agent cannot tell good from bad.
+F Experience is not turned into better choices.
+M The agent is told the correct action.|F|It only receives rewards.
+M A badly designed reward can be gamed.|T|Agents optimise what you measure.
+M Exploration is never needed.|F|Without it, better options stay unknown.
+A What is γ?|The discount factor for future rewards.
+A Why use a simulator?|Trial and error in the real world can be costly or unsafe.
+@linreg
+D Least squares chooses w and b to minimise the mean of (wx + b − y)². For one feature there is a direct formula: w = covariance(x, y) / variance(x), b = mean(y) − w·mean(x).
+D Check residuals: a visible curve means the linear assumption is wrong. A coefficient shows association, not cause.
+E Points (1, 2), (2, 4), (3, 5).
+E mean x = 2, mean y = 3.67.
+E w = [(−1)(−1.67) + 0 + (1)(1.33)] / 2 = 1.5.
+E b = 3.67 − 1.5 × 2 = 0.67.
+E Predict x = 4: 6.67.
+F There is nothing to predict from.
+F No prediction rule exists.
+F You cannot see how wrong it is.
+F Errors are not combined into one goal.
+F The line never improves.
+M A large coefficient proves that feature causes the outcome.|F|Correlation is not causation.
+M One outlier can tilt the line.|T|Squared errors amplify it.
+M Linear regression only fits straight lines in the raw inputs.|F|With engineered features, such as x², it can fit curves.
+A What is a residual?|Actual minus predicted value.
+A What does regularisation do?|Penalises large weights to reduce overfitting.
+@logreg
+D The model computes log-odds z = w·x + b, and the sigmoid turns it into a probability. A one-unit rise in a feature multiplies the odds by e^w.
+D Cross-entropy punishes confident wrong answers heavily. The threshold is a separate choice made from the costs of errors.
+E Weight for “contains link” = 2, bias = −1.
+E Email with a link: z = 1, p = 1/(1 + e^−1) ≈ 0.73.
+E Without a link: z = −1, p ≈ 0.27.
+E Threshold 0.5 flags only the first.
+E Threshold 0.8 flags neither.
+F There is nothing to score.
+F Features are not combined.
+F The score is not a probability.
+F You have a probability but no decision rule.
+F No action follows.
+M The threshold must be 0.5.|F|Choose it from the cost of each error.
+M It is used for classification.|T|Despite the name.
+M Its boundary can curve without extra features.|F|It is linear in the inputs.
+A What are odds?|p divided by (1 − p).
+A How handle several classes?|Use softmax (multinomial) logistic regression.
+@trees
+D Trees split greedily: at each node they choose the feature and threshold that most reduce impurity (Gini or entropy), or squared error for regression.
+D Control size with maximum depth, minimum samples per leaf or pruning. Greedy splits are not guaranteed to give the best overall tree.
+E Node has 6 oranges and 4 lemons.
+E Gini = 1 − 0.6² − 0.4² = 0.48.
+E Split gives left 0 oranges 4 lemons, right 6 oranges.
+E Both children have Gini 0.
+E The impurity reduction is 0.48, a perfect split here.
+F There is no first question.
+F Answers lead nowhere.
+F The data cannot be separated further.
+F No prediction is returned.
+M Trees need feature scaling.|F|Splits depend only on order.
+M A very deep tree can memorise the training set.|T|Limit its growth.
+M A tree always finds the globally best structure.|F|It chooses greedily.
+A What is pruning?|Removing branches that add little on unseen data.
+A Why are trees popular?|Their decisions can be read and explained.
+@forests
+D Each tree trains on a bootstrap sample and considers a random subset of features at each split. Averaging reduces variance because the trees' errors are only partly correlated.
+D Rows not drawn for a tree (out-of-bag) give a built-in estimate of performance.
+E Three trees vote on one fruit.
+E Tree 1: orange. Tree 2: lemon. Tree 3: orange.
+E Majority: orange.
+E Probability estimate 2/3.
+E One tree's mistake was outvoted.
+F There is nothing to train on.
+F All trees see identical data and grow alike.
+F There is only chance for one opinion.
+F Individual answers are never combined.
+F No result is returned.
+M Adding more trees usually causes severe overfitting.|F|Performance generally levels off.
+M Randomness makes trees differ.|T|That is what averaging exploits.
+M A forest is as readable as one tree.|F|Hundreds of trees are hard to read.
+A Forest versus boosting?|Forests train trees independently; boosting adds trees to correct errors.
+A What is feature importance?|An estimate of how much each feature contributes; interpret with care.
+@kmeans
+D K-means minimises the total squared distance from points to their centre by alternating assignment and update. It always converges, but possibly to a poor solution.
+D Use several starts or k-means++ initialisation. Choose k with domain knowledge, the elbow of the error curve or silhouette scores.
+E Points 1, 2, 9, 10 with centres at 1 and 2.
+E Assign: 1 → A; 2, 9, 10 → B.
+E Update: A = 1, B = 7.
+E Assign again: 1, 2 → A; 9, 10 → B.
+E Update: A = 1.5, B = 9.5. Stable.
+F There is nothing to cluster.
+F There is no reference to assign to.
+F Points have no group.
+F Centres never move from their guesses.
+F No result can be read.
+M K-means chooses k for you.|F|You set it.
+M Different starts can give different results.|T|It finds a local optimum.
+M It works well on any shape.|F|It favours compact, similar-sized groups.
+A Why does total error fall as k rises?|More centres are always closer to points, so error alone cannot choose k.
+A What is k-means++?|A way to pick spread-out starting centres.
+@training
+D An iteration processes one batch; an epoch covers the whole dataset. Track both training and validation loss.
+D Stop when validation stops improving. Save checkpoints, fix random seeds and record settings so a run can be repeated.
+E 10,000 examples with batch size 100.
+E One epoch = 100 updates.
+E 20 epochs = 2,000 updates.
+E Validation loss is lowest at epoch 14.
+E Keep the epoch-14 model, not the last one.
+F There are no examples to learn from.
+F No predictions are made.
+F Mistakes are not measured.
+F No direction to improve is known.
+F The model stays as it started.
+M Training longer is always better.|F|It can overfit.
+M Learning rate affects whether training converges.|T|Too high can diverge.
+M Test data should guide training choices.|F|Use validation data.
+A What is early stopping?|Halting when validation performance stops improving.
+A What is a checkpoint?|A saved copy of the model during training.
+@split
+D Train fits parameters, validation chooses settings, test estimates final performance. Looking at test results repeatedly turns it into validation data.
+D Keep related records together: all scans of one patient must be on one side, or the score is inflated.
+E 1,000 rows split 700 / 150 / 150.
+E Model A: validation 88%. Model B: 91%.
+E Choose B using validation.
+E Evaluate B once on test: 89%.
+E Report 89%, not 91%.
+F There is nothing to divide.
+F The model cannot be fitted.
+F Choices get made on the test set.
+F No unbiased check remains.
+F You have no estimate to report.
+M A larger test set gives a steadier estimate.|T|Less chance variation.
+M Random splitting is right for all data.|F|Time series and grouped data need care.
+M Scaling before splitting is harmless.|F|It leaks test information.
+A What is k-fold cross-validation?|Train on k−1 parts, test on the remaining one, rotate and average.
+A What is stratification?|Keeping class proportions similar across splits.
+@overfit
+D Error can be thought of as bias (too rigid), variance (too sensitive to the sample) and irreducible noise. Complexity usually lowers bias and raises variance.
+D Plot learning curves. A big train-validation gap suggests overfitting; both high suggests underfitting.
+E Degree 1: train error 0.30, test 0.32.
+E Degree 3: train 0.04, test 0.05.
+E Degree 11: train 0.01, test 0.40.
+E Choose degree 3 (illustrative numbers).
+E With far more data, the degree-11 gap would shrink.
+F There is nothing to fit.
+F You never see what missing the pattern looks like.
+F No model captures the signal.
+F The risk of memorising noise disappears, as does the lesson.
+M Zero training error is the goal.|F|It can mean memorisation.
+M Regularisation can reduce overfitting.|T|It limits complexity.
+M Underfitting is fixed by more identical data alone.|F|The model needs more capacity or better features.
+A What is dropout?|Randomly disabling units during training to reduce reliance on any one.
+A What does a learning curve show?|Error as data or training grows.
+@features
+D Useful transforms include ratios, time parts, counts over a window, log of skewed values and encodings of categories.
+D Ask of every feature: would I know this at the moment of prediction? Features computed from the future or from the label cause leakage.
+E Goal: predict late delivery.
+E Raw: order time and two locations.
+E Feature: distance in km.
+E Feature: is it rush hour?
+E Rejected: actual delivery time, which is not known in advance.
+F There is nothing to build from.
+F Only raw fields are available.
+F The model receives no informative inputs.
+F Features cannot be tested in use.
+F You cannot tell whether a feature helped.
+M More features always improve a model.|F|Noisy ones can hurt.
+M Domain knowledge often suggests good features.|T|It points to what matters.
+M Features may use information from the future if it helps accuracy.|F|That is leakage.
+A What is target leakage?|A feature that reveals the answer but would not be known at prediction time.
+A How remove weak features?|Compare validation results with and without them.
+@preprocess
+D Typical steps: handle missing values, encode categories, scale numbers, and transform text or images. Fit every step on training data, then apply unchanged.
+D Bundle steps in one pipeline object so training and serving cannot drift apart.
+E Ages: 20, missing, 40. City: Pune, Goa, Pune.
+E Fill the age with the training median, 30.
+E One-hot city: Pune = (1, 0), Goa = (0, 1).
+E Scale age using the training mean and std.
+E A new city at prediction time needs an “unknown” rule.
+F There is nothing to prepare.
+F Gaps and errors reach the model.
+F Text categories cannot be used.
+F Large-valued columns dominate.
+F The model gets no usable input.
+M Missing values can be informative.|T|A flag column can keep that signal.
+M Number categories 1, 2, 3 is always safe.|F|It implies an order that may not exist.
+M Preprocessing may differ between training and use.|F|It must match.
+A What is imputation?|Filling missing values.
+A Why use a pipeline?|To apply identical steps everywhere and avoid leakage.
+@scaling
+D Min-max maps to a fixed range using the extremes. Standardization subtracts the mean and divides by the standard deviation. Robust scaling uses the median and interquartile range.
+D Scaling changes units, not the shape of the distribution: skewed data stays skewed.
+E Values 10, 20, 30.
+E Min-max: 0, 0.5, 1.
+E Mean 20, population std ≈ 8.16.
+E z-scores: −1.22, 0, 1.22.
+E A new value of 40 gives min-max 1.5, outside 0..1.
+F There is nothing to rescale.
+F You do not know what to subtract or divide by.
+F You lose the fixed-range option.
+F You lose the zero-mean option.
+F Scaled values are never used.
+M Standardization makes data normally distributed.|F|It only shifts and rescales.
+M Distance-based methods are sensitive to scale.|T|Large ranges dominate.
+M Compute scaling statistics from test data too.|F|Training only.
+A When use robust scaling?|When outliers are present.
+A Why does scaling help gradient descent?|The loss surface becomes less stretched.
+@evaluation
+D From the confusion matrix come precision TP/(TP+FP), recall TP/(TP+FN) and F1, their harmonic mean. ROC and precision-recall curves show behaviour across thresholds.
+D For numbers, MAE is the average absolute error and RMSE punishes large misses more. Always compare with a simple baseline.
+E 100 cases, 10 are fraud. The model flags 8, of which 6 are fraud.
+E TP 6, FP 2, FN 4, TN 88.
+E Accuracy = 94%.
+E Precision = 6/8 = 75%, recall = 6/10 = 60%.
+E F1 ≈ 67%. “Flag nothing” would score 90% accuracy.
+F There is nothing to score.
+F Predictions cannot be judged.
+F Types of error are not separated.
+F Raw counts are not summarised.
+F Numbers exist but no action is taken.
+M Precision and recall often trade off.|T|Moving the threshold shifts both.
+M One metric suits every problem.|F|Costs differ.
+M A baseline is unnecessary.|F|Without it a score has no context.
+A When does recall matter most?|When missing a positive is very costly.
+A What does a PR curve show?|Precision against recall across thresholds.

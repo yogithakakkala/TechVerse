@@ -1,0 +1,192 @@
+@sql-nosql
+D Relational stores enforce schema and join well. Document stores keep nested objects together. Key-value stores do fast lookups. Wide-column stores handle heavy writes. Graph databases follow relationships.
+D Distributed systems face a trade-off during a network partition: stay consistent or stay available. Specific products let you tune this.
+E App: orders, payments and reports.
+E Payments need all-or-nothing updates.
+E Reports need joins across customers and orders.
+E Choose relational as the main store.
+E Add a key-value cache for sessions.
+F You cannot tell what structure fits.
+F Queries are guessed and the store may not serve them.
+F You lose strong joins and constraints.
+F You lose flexible or very fast key access.
+M NoSQL means no structure.|F|The application still relies on a shape.
+M One system can use several databases.|T|Each for what it does well.
+M NoSQL is always faster.|F|It depends on the workload.
+A What is eventual consistency?|Replicas converge after a delay.
+A What drives the choice?|Data relationships, queries, consistency and scale.
+@relational
+D Data lives in relations (tables). Operations filter rows, pick columns and join tables. SQL declares the result wanted.
+D NULL means unknown: NULL = NULL is not true, so use IS NULL. Constraints keep invalid data out even when application code has bugs.
+E users: (1, Asha), (2, Ben). orders: (10, user 1, 500).
+E INNER JOIN returns only Asha with 500.
+E LEFT JOIN also returns Ben with NULL.
+E SUM(total) grouped by user gives Asha 500.
+E WHERE total IS NULL finds users with no orders.
+F There is no place for data.
+F Rows cannot be linked reliably.
+F You cannot ask for anything.
+F The query has no execution method.
+F Nothing is returned.
+M Row order is guaranteed without ORDER BY.|F|Never rely on it.
+M Constraints protect data from buggy code.|T|The database enforces them.
+M NULL equals zero.|F|It means unknown or absent.
+A INNER versus LEFT JOIN?|Matches only, or all left rows.
+A What is a view?|A saved query that acts like a table.
+@mongodb
+D Documents are BSON, a binary JSON-like format, grouped in collections; each has a unique _id. The aggregation pipeline filters, groups and reshapes in stages.
+D Embed data read together; reference data that is large, shared or grows without limit. A single document has a 16 MB limit. Indexes matter as much as in SQL.
+E Blog post with 3 comments: embed them.
+E Reading the post needs one lookup.
+E A post may get 100,000 comments.
+E Move comments to their own collection with postId.
+E Index postId.
+F Nothing issues queries.
+F The app cannot talk to the server.
+F Documents have no home.
+F There is no data to return.
+F Queries scan the whole collection.
+M MongoDB cannot do transactions.|F|Multi-document transactions are supported.
+M Updates to one document are atomic.|T|A single document changes as a unit.
+M Schema design is unnecessary.|F|It decides performance.
+A Embed or reference?|Embed for bounded data read together.
+A What is replication here?|Replica sets keep copies with a primary and secondaries.
+@postgres
+D PostgreSQL uses multiversion concurrency control: readers see a snapshot and usually do not block writers. Old row versions are later cleaned by vacuum.
+D It offers several index types (B-tree, hash, GIN, GiST, BRIN), JSONB and extensions. Connections are relatively costly, so apps use a pool.
+E Transaction A reads balance 100.
+E Transaction B updates it to 50 and commits.
+E Under Read Committed, A's next query sees 50.
+E Under Repeatable Read, A still sees 100.
+E Choose isolation by what the logic assumes.
+F No SQL is sent.
+F The connection has nobody to serve it.
+F No efficient plan is chosen.
+F Data has nowhere to live.
+F A crash could lose committed changes.
+M Readers normally block writers in PostgreSQL.|F|MVCC avoids that for ordinary reads.
+M A connection pool helps busy apps.|T|Connections are reused.
+M Vacuum is optional forever.|F|Dead row versions must be reclaimed.
+A What is JSONB?|A binary, indexable JSON type.
+A What does EXPLAIN ANALYZE do?|Runs the query and shows the real plan and timings.
+@tables
+D One-to-many puts a foreign key on the many side. Many-to-many needs a junction table, which can carry its own facts such as quantity. One-to-one splits optional or sensitive columns.
+D Store each fact once, and snapshot values that must not change later, such as the price paid on an order.
+E Order 5 has items (pen × 2, book × 1).
+E order_items holds (5, pen, 2, ₹10) and (5, book, 1, ₹300).
+E Total = 2×10 + 300 = 320.
+E Next week the pen costs ₹12.
+E Order 5 stays 320 because the paid price was stored.
+F Orders have no owner.
+F There is nothing to put items in.
+F Products and orders cannot be linked many-to-many.
+F Items have no product details.
+M A comma-separated list in one cell is good design.|F|It breaks querying and constraints.
+M A junction table can hold extra columns.|T|Such as quantity or date.
+M The foreign key goes on the “one” side.|F|It goes on the many side.
+A Model students and courses.|students, courses and enrolments with both keys.
+A What is a column type for?|To restrict what values are valid.
+@keys
+D A candidate key uniquely identifies a row; one is chosen as primary. Surrogate keys (sequence or UUID) are stable; natural keys such as email can change.
+D Foreign key actions include restrict, cascade and set null. Many databases do not automatically index the referencing column, so add one if you join on it.
+E users.id 7 has 3 orders.
+E DELETE user 7 with RESTRICT: rejected.
+E With CASCADE: the orders are deleted too.
+E With SET NULL: orders remain without a user.
+E For financial records, restrict is usually safer.
+F Rows cannot be told apart.
+F Orders cannot be identified.
+F Orders cannot point to users.
+F Dangling references can be saved.
+M Email is always a good primary key.|F|It can change.
+M Cascade can delete much more than expected.|T|Choose it deliberately.
+M A table may have two primary keys.|F|One, though it can span columns.
+A Surrogate versus natural key?|Generated id versus a real-world value.
+A What is referential integrity?|References always point to existing rows.
+@indexing
+D A B-tree keeps keys sorted in wide, shallow levels, so even millions of rows need only a few page reads. It serves equality, ranges and ordering.
+D A composite index on (city, age) helps filters on city, or city and age, much more than age alone. Wrapping a column in a function can prevent index use unless the index matches.
+E 1,000,000 rows.
+E Full scan: examine all of them.
+E Binary-style search: about 20 comparisons.
+E A B-tree with fan-out 200 needs about 3 levels.
+E Each insert must also update the index.
+F Nothing asks for data.
+F No choice between methods is made.
+F Only scanning remains.
+F There is no data to find.
+M An index is used for every query on its column.|F|The planner may prefer a scan.
+M Indexes take disk space.|T|They are separate structures.
+M Column order in a composite index is irrelevant.|F|It decides what it can serve.
+A What is a covering index?|One containing all columns the query needs.
+A Why can too many indexes hurt?|Every write must maintain them.
+@db-normal
+D 1NF: atomic values. 2NF: every non-key column depends on the whole key. 3NF: non-key columns do not depend on other non-key columns. BCNF is stricter.
+D Anomalies are the symptom: you cannot add a course with no student, or deleting the last student erases the course.
+E Row: (student, course, teacher, teacher_phone).
+E Teacher depends only on course: move to courses.
+E Phone depends on teacher: move to teachers.
+E Now enrolments(student, course).
+E Changing a phone updates one row.
+F You keep repeated data and anomalies.
+F Cells hold lists that are hard to query.
+F Facts about part of a key repeat.
+F Indirect facts still repeat.
+M Normalization removes all need for joins.|F|It usually adds them.
+M It reduces update anomalies.|T|Each fact is stored once.
+M Denormalizing is always a mistake.|F|It can be a measured trade-off.
+A What is an update anomaly?|Changing a fact in one place but not its copies.
+A When denormalize?|When measured read speed needs it and copies can be kept in step.
+@transactions
+D Commit makes all changes permanent; rollback discards them. Concurrent transactions can cause lost updates: two read 100, both add 10, and the result is 110.
+D Fix with atomic updates (SET n = n + 10), row locks or a stricter isolation level with retries. Deadlocks are detected and one transaction is aborted, so retry it.
+E Two buyers, 1 seat left.
+E Both read seats = 1.
+E Naive code lets both buy.
+E UPDATE … SET seats = seats − 1 WHERE seats > 0.
+E Only one update changes a row; the other is told sold out.
+F Statements are not grouped.
+F There is nothing to protect.
+F Work is never made permanent.
+F A failure leaves partial changes.
+F There is no state to change.
+M Transactions alone prevent every concurrency bug.|F|Isolation level and query design matter.
+M A deadlock can force a retry.|T|One side is aborted.
+M Keep a transaction open while waiting for user input.|F|It holds locks.
+A What is a savepoint?|A point to partially roll back to.
+A Optimistic locking?|Check a version number at update and retry if changed.
+@acid
+D Isolation levels in the SQL standard are Read Uncommitted, Read Committed, Repeatable Read and Serializable. Weaker levels allow anomalies such as non-repeatable reads or phantoms.
+D Durability relies on logs flushed to stable storage, and replication guards against losing the machine. Consistency depends partly on the constraints you declare.
+E Transfer 100 from A to B.
+E Atomicity: crash after debit, both undone.
+E Consistency: a balance ≥ 0 rule rejects overdraft.
+E Isolation: a report does not see money in mid-air.
+E Durability: after commit, a power cut does not lose it.
+F Partial transfers can remain.
+F Invalid states can be stored.
+F Concurrent users see half-done work.
+F Confirmed changes can vanish.
+M Serializable behaves as if transactions ran one at a time.|T|Possibly with retries.
+M Every database defaults to Serializable.|F|Many default to weaker levels.
+M The C in ACID is the same as replica consistency.|F|It means constraints and invariants hold.
+A What is a dirty read?|Reading uncommitted data.
+A What is BASE?|Basically available, soft state, eventual consistency.
+@query
+D The database parses SQL, rewrites it, estimates costs from statistics and runs a plan of operators: scans, joins (nested loop, hash, merge), sorts and aggregates.
+D Logical order is FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT. That is why WHERE cannot use a SELECT alias. Refresh statistics if estimates are far from reality.
+E SELECT * FROM orders WHERE user_id = 7.
+E Planner estimates 5 matching rows of 1,000,000.
+E Index scan is cheaper.
+E For status = 'done' matching 90%, it picks a sequential scan.
+E EXPLAIN ANALYZE shows estimated and actual rows.
+F There is nothing to run.
+F Errors are not caught and no tree exists.
+F No strategy is chosen.
+F The plan is never carried out.
+F No rows come back.
+M The database runs clauses in the order you type them.|F|Logical order differs.
+M Stale statistics can cause bad plans.|T|Estimates guide choices.
+M SELECT * is free.|F|It reads and sends more data.
+A WHERE versus HAVING?|Filters rows before grouping versus groups after.
+A What is the N+1 problem?|One query for a list, then one more per item; join or batch instead.

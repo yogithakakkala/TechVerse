@@ -1,0 +1,161 @@
+@collection
+D Decide the question first, then the data needed. Record source, time, units and consent for each field.
+D Check who is missing. A survey inside an app never hears from those who stopped using it.
+E Question: why do users leave at checkout?
+E Events: view_cart, start_payment, pay_success.
+E 1,000 carts, 600 start, 450 succeed.
+E Biggest drop: cart to payment, 40%.
+E Add an event for the reason shown.
+F Nothing produces data.
+F Data never leaves its source.
+F The original records are lost.
+F Problems go unnoticed.
+M A large dataset cannot be biased.|F|Size does not fix who is missing.
+M Timestamps should record a time zone.|T|Otherwise they are ambiguous.
+M Collect everything in case it is useful.|F|It adds risk and cost.
+A What is schema?|The expected fields and types.
+A What is data minimisation?|Keeping only what the purpose needs.
+@cleaning
+D Profile first: counts, missing rates, ranges, distinct values and duplicates. Write rules as code so they repeat and can be reviewed.
+D A missing value may be random or meaningful. Keep raw data and log how many rows each rule changes.
+E 1,000 rows.
+E 40 exact duplicates removed: 960.
+E Cities “pune”, “Pune ”, “PUNE” become “Pune”.
+E Age 999 set to missing.
+E Report all three changes.
+F There is nothing to clean.
+F Problems are unknown.
+F Problems are found but remain.
+F Fixes are never verified.
+F Nobody can use the result.
+M Missing values should always become zero.|F|Zero may mean something else.
+M Cleaning code makes work repeatable.|T|Manual edits are not.
+M All outliers are errors.|F|Some are real and important.
+A How find duplicates?|Compare a key or the whole row, after standardising.
+A What is validation?|Checking data against expected rules.
+@dataviz
+D Position and length are read most accurately; angle, area and colour intensity less so. Match chart to question: bars compare, lines show trend, histograms show distribution, scatter shows relationship.
+D Label units, do not rely on colour alone and remove decoration that carries no data.
+E Sales: A 98, B 100.
+E Bar axis from 97: B looks three times A.
+E Axis from 0: they look almost equal.
+E The data differ by about 2%.
+E Start bars at zero.
+F There is no purpose for the chart.
+F Nothing to draw.
+F Values have no visual form.
+F Nothing is shown.
+F The message reaches nobody.
+M Pie charts are best for many similar slices.|F|Angles are hard to compare.
+M A scatter plot can show correlation.|T|Each point is a pair.
+M Correlation on a chart proves cause.|F|Other factors may explain it.
+A When use a log scale?|For values spanning orders of magnitude; label it clearly.
+A What is a histogram?|Counts of values in ranges.
+@pipelines
+D A pipeline is a graph of tasks with dependencies, run on a schedule or by events. Orchestrators handle order, retries and alerts.
+D Make tasks idempotent, so rerunning does not duplicate data. Support backfills and check row counts and freshness.
+E Nightly job loads yesterday's orders.
+E It fails halfway after inserting 500.
+E Rerun with plain insert: 500 duplicates.
+E Use upsert by order id instead.
+E Rerun is now safe.
+F There is nothing to move.
+F Jobs never start.
+F Data is not reshaped.
+F Results have nowhere to go.
+F Failures stay silent.
+M A successful run guarantees correct data.|F|Add quality checks.
+M Retries need idempotent steps.|T|Otherwise effects repeat.
+M Streaming is always better than batch.|F|Batch is simpler when delay is fine.
+A What is a backfill?|Running for past periods.
+A What is a DAG?|A directed graph with no cycles, used for task order.
+@etl
+D Incremental loads use a watermark, such as the last updated time, or change data capture from database logs.
+D Handle late and changed records with upserts. Keep raw copies so transforms can be corrected and rerun.
+E Last watermark: 10:00.
+E Extract rows updated after 10:00: 3 rows.
+E Transform currency to rupees.
+E Upsert by id: 1 new, 2 updated.
+E Save new watermark 11:00.
+F There is nothing to extract.
+F Data stays in source systems.
+F Inconsistent formats reach the target.
+F Prepared data is never stored.
+F Nobody can analyse it.
+M Full reload every time is always fine.|F|It grows costly.
+M Deleted source rows need explicit handling.|T|A timestamp filter may miss them.
+M Transform logic never needs tests.|F|Errors spread to reports.
+A ETL versus ELT?|Transform before or after loading.
+A What is CDC?|Capturing changes from the source as they happen.
+@warehouse
+D A star schema has a central fact table of events and surrounding dimensions. Declare the grain first: what one fact row means.
+D Columnar storage reads only needed columns and compresses well. Slowly changing dimensions keep history, such as a customer's old city.
+E Grain: one row per product per sale.
+E Fact: date_id, product_id, qty, amount.
+E Dimensions: date, product, store.
+E Question: revenue by month and category.
+E Join and group; only a few columns are read.
+F There are no source events.
+F Data never arrives.
+F There is nothing to measure.
+F Numbers have no descriptive context.
+F No insight is produced.
+M A warehouse should replace the app database.|F|Their workloads differ.
+M Defining the grain prevents double counting.|T|You know what a row is.
+M Normalizing dimensions heavily always speeds analytics.|F|Star schemas favour simple joins.
+A Fact versus dimension?|Measured events versus descriptions.
+A What is partitioning?|Splitting a table, often by date, to read less.
+@bigdata
+D Split data into partitions and move computation to them. Replication protects against machine failure.
+D Shuffles and skew are the usual bottlenecks: if one key holds half the data, one worker does half the work.
+E 3 machines count words.
+E Each counts its own part (map).
+E Words are sent to a machine by hash (shuffle).
+E Each sums its words (reduce).
+E If “the” is huge, its machine finishes last.
+F There is nothing to process.
+F One machine must handle it all.
+F No parallel work happens.
+F Related records stay apart and totals are wrong.
+F Partial answers are never combined.
+M Any dataset over 1 GB is big data.|F|A laptop handles far more.
+M Failures are normal in large clusters.|T|Systems retry tasks.
+M More workers always mean proportionally faster.|F|Shuffle and skew limit it.
+A What is data skew?|Uneven distribution across partitions.
+A Why move compute to data?|Sending data is slower than sending code.
+@spark
+D Transformations are lazy and build a plan; actions run it. Narrow transformations stay within a partition; wide ones such as groupBy shuffle.
+D The optimizer works best with DataFrames. Filter early, select needed columns, cache only reused data and avoid collecting huge results to the driver.
+E df = read sales.
+E f = df.filter(amount > 100): nothing runs.
+E g = f.groupBy("city").sum(): still nothing.
+E g.show(): the job runs, filtering first.
+E The groupBy creates a shuffle boundary.
+F There is no program.
+F Operations are not optimised together.
+F No resources are assigned.
+F No tasks run.
+F You never see output.
+M Every line of Spark runs immediately.|F|Transformations are lazy.
+M Caching helps reused data.|T|It avoids recomputation.
+M collect() is safe on any dataset.|F|It can exhaust driver memory.
+A Transformation versus action?|Describes work versus triggers it.
+A What is a partition?|A chunk processed by one task.
+@lakes
+D Data lands as files in object storage, often in columnar formats such as Parquet. Table formats such as Delta Lake or Iceberg add transactions and schema tracking: the lakehouse idea.
+D Organise zones (raw, cleaned, curated), partition sensibly and avoid millions of tiny files. Catalogue owners and access.
+E Raw JSON events land daily.
+E A job writes cleaned Parquet partitioned by date.
+E A query for one day reads one folder.
+E Only two columns are scanned.
+E The raw files remain for reprocessing.
+F There is nothing to store.
+F There is nowhere affordable to keep it.
+F Nobody knows what exists.
+F Files cannot be analysed.
+F The data delivers no value.
+M A lake needs no governance.|F|It becomes a swamp.
+M Columnar files speed selective queries.|T|Unneeded columns are skipped.
+M Schema on read means schema never matters.|F|Readers still depend on it.
+A Lake versus warehouse?|Raw flexible files versus curated modelled tables.
+A What is the small files problem?|Too many tiny files slow listing and reading.

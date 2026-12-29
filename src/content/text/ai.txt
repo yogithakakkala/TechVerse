@@ -1,0 +1,631 @@
+@what-is-ai
+W Many tasks, such as recognising speech or planning a route, are hard to write as fixed instructions. AI studies how to make software do them.
+H Problems needing perception, prediction, search or decisions under uncertainty.
+L AI systems are narrow, can be wrong and reflect their data and design.
+N Input|What the system receives.
+N Model or rules|Learned or hand-written logic.
+N Decision|A prediction, plan or output.
+N Feedback|Signals used to improve.
+S 0>1|Perceive|Data such as text or sensor readings comes in.
+S 1>2|Infer|Rules or a model process it.
+S 2>3|Observe results|Outcomes are checked.
+S 3>1|Improve|People or training adjust the logic.
+U Navigation|Route planning.
+U Spam filtering|Flag unwanted mail.
+U Voice input|Turn speech into text.
+V Ordinary program
+C Logic|Often learned or searched|Fully specified
+C Uncertainty|Expected|Usually avoided
+C Testing|Measured by accuracy|Exact expected outputs
+Q Is all AI machine learning?|No, rules and search are AI too|Yes, always|Only since 2020|Machine learning is one branch.
+Q Today's AI is mainly?|Narrow to certain tasks|Human-level at everything|Conscious|General AI is not established.
+Q A good AI use case?|Recognising handwriting|Adding two numbers|Sorting a short list|Fixed rules fail on messy input.
+P Find AI around you.
+T List three products you use that use AI.
+T Name each one's input and output.
+T Say what happens when it is wrong.
+@ai-types
+W Labels help separate what exists from what is speculation.
+H When discussing capability claims or planning a project.
+L The categories are broad and the line for general AI is debated.
+N Narrow AI|Does specific tasks. Exists.
+N Broader models|Handle many language tasks, still limited.
+N General AI|Human-like flexibility. Not established.
+N Superintelligence|Beyond humans. Hypothetical.
+S 0>1|Widen scope|One model handles more task kinds.
+S 1>2|Open question|Whether and when this happens is debated.
+S 2>3|Speculation|Ideas about what could follow.
+S 3>0|Today|Real products should be judged by measured ability.
+U Product planning|Set realistic expectations.
+U Policy|Discuss risks precisely.
+U Media reading|Question bold claims.
+V Science fiction
+C Basis|Measured ability|Imagination
+C Scope|Task by task|Often unlimited
+C Evidence|Benchmarks and use|None needed
+Q A chess engine is?|Narrow AI|General AI|Superintelligence|It does one task.
+Q General AI is?|Not an established reality|In every phone|A programming language|It remains debated.
+Q How to judge a claim?|Ask what was measured|Trust the name|Count the adjectives|Evidence matters.
+P Classify claims.
+T Collect two AI headlines.
+T State the task actually shown.
+T Say what is not shown.
+@rules
+W Some decisions have clear policies that must be followed and explained exactly.
+H Validation, eligibility, compliance and simple diagnostics.
+L Rules multiply, conflict and miss cases nobody wrote down.
+N Facts|What is known.
+N Rule base|If-then statements.
+N Matcher|Finds rules whose conditions hold.
+N Action|Adds facts or does something.
+S 0>2|Check conditions|Compare facts to each rule.
+S 1>2|Load rules|The knowledge lives here.
+S 2>3|Fire|A matching rule acts.
+S 3>0|Update facts|New facts may trigger more rules.
+U Form validation|Reject bad input.
+U Tax software|Apply published rules.
+U Alerts|Notify when a limit is crossed.
+X if temp > 38 and cough:
+X     flags.append("see a clinician")
+V Machine learning
+C Knowledge|Written by people|Learned from data
+C Explaining|Trace the rules|Often harder
+C Messy input|Weak|Stronger
+Q Where do rules come from?|People write them|Gradient descent|Random numbers|They encode expertise.
+Q A strength?|Decisions are traceable|Handles any new case|Needs no upkeep|You can see which rule fired.
+Q Forward chaining means?|Firing rules from known facts to conclusions|Training backwards|Sorting rules|New facts enable more rules.
+P Build a rule set in the lab.
+T Fire two rules in a chain.
+T Add your own rule.
+T Find a case your rules miss.
+@intelligent-agents
+W Framing software as something that senses and acts gives one way to design robots, game players and assistants.
+H Any system that must choose actions over time.
+L A poorly specified goal leads to unwanted behaviour.
+N Environment|The world around the agent.
+N Sensors|Observations.
+N Decision logic|Chooses an action.
+N Actuators|Carry it out.
+S 0>1|Sense|Read the current state.
+S 1>2|Decide|Use rules, goals or a learned policy.
+S 2>3|Act|Issue the chosen action.
+S 3>0|Change the world|The environment responds and the loop repeats.
+U Thermostat|A very simple agent.
+U Robot vacuum|Maps and moves.
+U Game bot|Chooses moves.
+V AI agent with an LLM
+C Decision maker|Any logic|A language model
+C Actions|Actuators|Tool calls
+C History|Long-standing concept|Recent practice
+Q A thermostat senses and acts. Is it an agent?|Yes, a simple one|No, never|Only with a neural network|The definition is broad.
+Q What closes the loop?|The environment changing|The source code|The screen colour|New observations follow actions.
+Q A goal-based agent?|Chooses actions that reach a goal|Ignores observations|Only logs data|Goals guide the choice.
+P Design a plant-watering agent.
+T List its sensors.
+T List its actions.
+T Write its decision rule.
+@search
+W Many problems are about finding a sequence of moves through a huge set of possibilities.
+H Route finding, puzzles, planning and game play.
+L The number of states can explode; good heuristics are not always available.
+N Start state|Where you are.
+N Frontier|States waiting to be explored.
+N Expand|Generate neighbours.
+N Visited set|Avoids repeats.
+N Goal path|The answer.
+S 0>1|Begin|Put the start in the frontier.
+S 1>2|Choose a state|BFS takes oldest, DFS newest, A* best estimate.
+S 2>3|Remember|Mark it visited.
+S 2>1|Add neighbours|New states join the frontier.
+S 2>4|Reach goal|Follow parents back to get the path.
+U Maps|Shortest routes.
+U Games|Pathfinding.
+U Scheduling|Explore options.
+X queue = deque([start]); seen = {start}
+X while queue:
+X     s = queue.popleft()
+X     for n in neighbours(s):
+X         if n not in seen:
+X             seen.add(n); queue.append(n)
+V Depth-first search
+C Frontier|Queue (BFS)|Stack
+C Shortest path|Yes, equal step costs|Not guaranteed
+C Memory|Higher|Lower
+Q A* adds what?|A heuristic estimate to the goal|Randomness|A neural network|It orders by cost so far plus estimate.
+Q BFS explores?|Level by level|Deepest first|At random|It uses a queue.
+Q Why keep visited states?|To avoid looping|To slow down|To label data|Graphs can have cycles.
+P Experiment in the path lab.
+T Build a maze.
+T Compare cells explored by BFS and A*.
+T Make DFS take a long route.
+@knowledge
+W To reason, a program needs facts in a form it can query and combine.
+H Domains with clear entities and relations.
+L Building and maintaining the knowledge is slow, and real knowledge is often uncertain.
+N Entities|Things, such as Paris.
+N Relations|Links, such as capital of.
+N Rules|How to derive new facts.
+N Query engine|Answers questions.
+S 0>1|Connect|Store facts as subject, relation, object.
+S 2>3|Add logic|Rules extend what can be concluded.
+S 1>3|Look up|The engine searches the graph.
+S 3>0|Answer|Return the matching entities.
+U Knowledge graphs|Power search panels.
+U Medical ontologies|Shared vocabulary.
+U Product catalogs|Related items.
+X capital_of(paris, france).
+X in_europe(X) :- capital_of(X, C), europe(C).
+V Vector embeddings
+C Form|Explicit symbols|Numbers
+C Exactness|Precise|Approximate
+C Explaining|Easy to trace|Hard
+Q A triple contains?|Subject, relation, object|Three numbers|Input, weight, bias|It states one fact.
+Q Rules allow?|Deriving new facts|Faster typing|Removing data|Inference.
+Q A limitation?|Costly to maintain|Cannot be queried|Has no structure|Curation takes effort.
+P Model your family.
+T Write five facts as triples.
+T Write a grandparent rule.
+T Answer a query with it.
+@expert
+W Specialist knowledge is scarce. Expert systems captured it as rules others could consult.
+H Narrow, stable domains needing explanations. Prominent in the 1970s and 80s.
+L Brittle outside their domain, and extracting rules from experts is hard.
+N User|Gives symptoms or facts.
+N Knowledge base|Expert rules.
+N Inference engine|Applies them.
+N Explanation|Shows why.
+N Advice|The conclusion.
+S 0>2|Consult|The user answers questions.
+S 1>2|Match|The engine finds applicable rules.
+S 2>3|Trace|Rules used are recorded.
+S 2>4|Conclude|Advice is given.
+S 4>0|Explain|The user can ask why.
+U MYCIN|Early research on infections.
+U XCON|Configured computer orders.
+U Troubleshooters|Guided fault finding.
+V Neural network
+C Source|Human experts|Data
+C Explanation|Rule trace|Hard
+C Updating|Edit rules|Retrain
+Q Two core parts?|Knowledge base and inference engine|Encoder and decoder|Client and server|Rules and the thing applying them.
+Q Main weakness?|Brittle outside written rules|No explanations|Needs huge data|Unwritten cases fail.
+Q The explanation comes from?|The rules that fired|Random text|The hardware|The trace is the reason.
+P Make a mini advisor.
+T Choose a narrow problem.
+T Write four rules.
+T Show the trace for one case.
+@supervised
+W Writing rules by hand fails for many patterns. With labelled examples a model can learn the mapping.
+H You have inputs with trustworthy answers and want to predict answers for new inputs.
+L Needs good labels and only works well on data like the training data.
+N Labelled data|Inputs with answers.
+N Model|Makes predictions.
+N Loss|Compares with the answer.
+N Optimizer|Adjusts the model.
+N New input|Gets a prediction.
+S 0>1|Feed examples|The model predicts for each.
+S 1>2|Score|Measure the error.
+S 2>3|Learn|Compute an adjustment.
+S 3>1|Update|Repeat until good enough.
+S 4>1|Predict|Use the model on unseen data.
+U Spam detection|Spam or not.
+U Price estimates|Predict a number.
+U Image labels|What is in a photo.
+X model.fit(X_train, y_train)
+X pred = model.predict(X_test)
+V Unsupervised learning
+C Labels|Required|None
+C Goal|Predict answers|Find structure
+C Evaluation|Compare with truth|Less direct
+Q Predicting a house price is?|Regression|Classification|Clustering|The answer is a number.
+Q What is a label?|The correct answer for an example|The file name|A model weight|It is the target.
+Q Why test on new data?|To check generalisation|To train faster|To delete labels|Memorising is not learning.
+P Frame a problem.
+T Define the inputs and label.
+T Say classification or regression.
+T Name where labels come from.
+@unsupervised
+W Most data has no labels, yet it often has structure worth finding.
+H Segmentation, anomaly detection and compressing many features.
+L No ground truth, so results need human interpretation and depend on choices such as k.
+N Unlabelled data|Only inputs.
+N Similarity|A distance measure.
+N Algorithm|Groups or compresses.
+N Structure|Clusters or components.
+N Interpretation|A person gives it meaning.
+S 0>1|Measure|Decide what similar means.
+S 1>2|Run|Cluster or reduce dimensions.
+S 2>3|Discover|Patterns emerge.
+S 3>4|Interpret|Name and validate the groups.
+U Customer segments|Similar behaviour.
+U Anomalies|Unusual transactions.
+U Visualisation|PCA to 2D.
+V Supervised learning
+C Labels|None|Required
+C Output|Groups or structure|Predictions
+C Check|Judgement and metrics|Held-out answers
+Q Clustering produces?|Groups of similar items|Correct labels|A truth table|Names come from people.
+Q PCA is used to?|Reduce dimensions|Add labels|Train agents|It finds main directions of variation.
+Q Is there a single right clustering?|No, it depends on choices|Yes always|Only with two features|Metrics and k matter.
+P Group your apps.
+T Pick two features.
+T Plot ten items.
+T Draw clusters and name them.
+@reinforcement
+W Some tasks have no labelled right action, only rewards that arrive later.
+H Sequential decisions with a safe simulator or cheap trials, such as games and robotics.
+L Needs many trials, and a badly designed reward gets gamed.
+N Agent|Chooses actions.
+N Environment|Responds.
+N Action|The move.
+N Reward|A score signal.
+N Policy|What to do in each state.
+S 0>2|Choose|Exploit the best known or explore.
+S 2>1|Act|The environment changes.
+S 1>3|Reward|A number comes back.
+S 3>4|Learn|Update value estimates.
+S 4>0|Repeat|Behaviour improves over episodes.
+U Game playing|Go and video games.
+U Robotics|Learning control.
+U Model tuning|Learning from human preferences.
+X q[s][a] += alpha * (r + gamma * max(q[s2]) - q[s][a])
+V Supervised learning
+C Signal|Delayed reward|Correct answer
+C Data|Generated by acting|Given in advance
+C Goal|Maximise total reward|Minimise error
+Q Why explore?|To find better actions than known ones|To waste time|To remove rewards|Pure exploitation can get stuck.
+Q Gamma controls?|How much future reward counts|Learning from labels|Grid size|It discounts later rewards.
+Q A policy is?|A rule for choosing actions|The reward list|The simulator|State to action.
+P Train the grid agent.
+T Run 1 episode, then 200.
+T Set exploration to 0.
+T Explain the difference.
+@linreg
+W We often want to predict a number and understand how inputs affect it.
+H A first baseline for numeric targets with roughly linear relationships.
+L Misses curves and interactions, and outliers can pull the line.
+N Features|Inputs x.
+N Line|y = w·x + b.
+N Residuals|Prediction errors.
+N Squared loss|Average squared error.
+N Fit|Choose w and b.
+S 0>1|Predict|Apply the line to each x.
+S 1>2|Compare|Subtract the truth.
+S 2>3|Square and average|Big misses count more.
+S 3>4|Minimise|Use a formula or gradient descent.
+S 4>1|Updated line|The best-fitting line.
+U Price estimation|Size to price.
+U Trends|Sales over time.
+U Calibration|Sensor readings.
+X w, b = np.polyfit(x, y, 1)
+X y_hat = w * x + b
+V Logistic regression
+C Output|Any number|Probability
+C Loss|Squared error|Cross-entropy
+C Task|Regression|Classification
+Q What does w mean?|Change in y per unit of x|The intercept|The error|It is the slope.
+Q Why square errors?|So signs do not cancel and big misses weigh more|To make them negative|To remove data|Least squares.
+Q Outliers can?|Tilt the line strongly|Never matter|Improve every fit|Squares magnify them.
+P Fit a line in the lab.
+T Set degree 1.
+T Add an outlier.
+T Describe what changed.
+@logreg
+W For yes or no questions we want a probability, not any number.
+H A simple, explainable baseline for classification.
+L Draws a linear boundary unless you engineer features.
+N Features|Inputs.
+N Weighted sum|z.
+N Sigmoid|Squashes to 0..1.
+N Threshold|Turns it into a class.
+N Class|The decision.
+S 0>1|Combine|Compute z = w·x + b.
+S 1>2|Squash|Sigmoid gives a probability.
+S 2>3|Compare|Is it above the threshold?
+S 3>4|Decide|Output the class.
+S 4>1|Train|Cross-entropy adjusts the weights.
+U Spam filters|Probability of spam.
+U Credit risk|Probability of default.
+U Churn|Probability of leaving.
+X p = 1 / (1 + np.exp(-(w @ x + b)))
+X label = p >= 0.5
+V Decision tree
+C Boundary|Straight|Axis-aligned steps
+C Output|Smooth probability|Leaf proportions
+C Scaling|Often helps|Not needed
+Q Sigmoid output is read as?|A probability of the class|A distance|A class count|It lies between 0 and 1.
+Q Raising the threshold usually?|Flags fewer items|Flags more|Changes the weights|Harder to pass.
+Q Despite its name it does?|Classification|Regression only|Clustering|Regression refers to the fitted score.
+P Tune a threshold.
+T Open the metrics lab.
+T Favour precision.
+T Then favour recall.
+@trees
+W People understand chains of questions. Trees learn them from data.
+H Tabular data where readable rules matter.
+L Deep trees overfit and small data changes can reshape them.
+N Root question|First split.
+N Branches|Yes or no.
+N Inner questions|Further splits.
+N Leaves|Predictions.
+S 0>1|Split|Pick the feature and threshold that best separate classes.
+S 1>2|Recurse|Repeat inside each group.
+S 2>3|Stop|Limit depth or minimum samples.
+S 0>3|Predict|Follow answers down to a leaf.
+U Loan screening|Readable criteria.
+U Triage|Decision aids.
+U Baselines|Quick tabular models.
+X tree = DecisionTreeClassifier(max_depth=3)
+X tree.fit(X, y)
+V Random forest
+C Models|One tree|Many
+C Readability|High|Lower
+C Overfitting|Likely when deep|Reduced
+Q How is a split chosen?|By reducing impurity|Alphabetically|At the middle always|Gini or entropy.
+Q How to curb overfitting?|Limit depth|Add more leaves|Remove the test set|Simpler trees generalise.
+Q A leaf holds?|A prediction|A new dataset|A weight matrix|It ends the path.
+P Grow a tree by hand.
+T Try splits in the lab.
+T Find the lowest impurity.
+T Write the rule as if-else.
+@forests
+W Single trees are unstable. Averaging many different trees smooths out their individual mistakes.
+H A strong default for tabular data.
+L Larger and slower than one tree, harder to explain, cannot extrapolate beyond seen values.
+N Dataset|Training rows.
+N Bootstrap samples|Random draws with replacement.
+N Many trees|Each split considers a random subset of features.
+N Vote or average|Combine outputs.
+N Prediction|The result.
+S 0>1|Resample|Each tree gets its own sample.
+S 1>2|Grow|Splits consider random features.
+S 2>3|Collect|Every tree predicts.
+S 3>4|Combine|Majority vote or mean.
+U Fraud scoring|Robust tabular model.
+U Feature ranking|See what matters.
+U Regression|Demand estimates.
+X RandomForestClassifier(n_estimators=200).fit(X, y)
+V Gradient boosting
+C Trees built|Independently|One after another
+C Aim|Reduce variance|Correct earlier errors
+C Tuning|Forgiving|More sensitive
+Q Why randomise?|So trees make different errors|To lose data|To speed one tree|Diversity helps averaging.
+Q Classification output?|Majority or averaged probability|The first tree|The deepest tree|Trees are combined.
+Q Sampling with replacement is?|Bootstrapping|Normalising|Pruning|Rows can repeat.
+P Simulate a forest.
+T Draw three small trees.
+T Predict one case with each.
+T Take the vote.
+@kmeans
+W Grouping similar items by hand does not scale.
+H Roughly round, similar-sized clusters when you can choose k.
+L Sensitive to starting points, scale and outliers, and poor with odd shapes.
+N Points|The data.
+N Centres|k starting guesses.
+N Assign|Nearest centre.
+N Update|Move to the mean.
+N Clusters|Result.
+S 1>2|Start|Place k centres.
+S 0>2|Assign|Each point joins the closest.
+S 2>3|Average|Each centre moves to its group's mean.
+S 3>2|Repeat|Until assignments stop changing.
+S 3>4|Done|Read off the groups.
+U Segmentation|Customer groups.
+U Image compression|Fewer colours.
+U Exploration|Summarise data.
+X labels = KMeans(n_clusters=3).fit_predict(X)
+V K-nearest neighbours
+C Type|Unsupervised|Supervised
+C k means|Number of clusters|Number of neighbours
+C Output|Groups|Predicted label
+Q What is updated each round?|Assignments then centres|The data points|k|Two alternating steps.
+Q Does it always find the best grouping?|No, it can reach a local optimum|Yes, always|Only if the data has labels|Restarts help.
+Q Why scale features?|Large ranges dominate distance|To add clusters|To label data|Distance drives it.
+P Run K-means.
+T Step until convergence.
+T Change the starting centres.
+T Try k = 2 and k = 5.
+@training
+W A model starts with arbitrary parameters. Training fits them to data.
+H Whenever you build or fine-tune a model.
+L Good training loss does not guarantee usefulness, and training costs compute.
+N Data batch|A few examples.
+N Model|Current parameters.
+N Loss|Error.
+N Gradient|How the loss changes with each parameter.
+N Updated model|Slightly better.
+S 0>1|Predict|Run the batch through.
+S 1>2|Measure|Compare with answers.
+S 2>3|Differentiate|Find each parameter's effect.
+S 3>4|Step|Update parameters.
+S 4>1|Loop|An epoch is one pass over all data.
+U Every ML model|The fitting stage.
+U Fine-tuning|Continue from a trained model.
+U Retraining|Keep up with new data.
+X for epoch in range(10):
+X     for x, y in loader:
+X         loss = loss_fn(model(x), y)
+X         loss.backward(); opt.step(); opt.zero_grad()
+V Inference
+C Parameters|Change|Fixed
+C Needs labels|Usually|No
+C Cost|High, occasional|Lower, per request
+Q An epoch is?|One pass over the training data|One weight|One batch|One prediction.
+Q Loss falling means?|The fit to training data improves|The model is certainly good|Data is unbiased|Check held-out data too.
+Q Not every algorithm uses gradients, for example?|Decision trees|Neural networks|Logistic regression|Trees use greedy splits.
+P Train in the lab.
+T Watch the loss curve.
+T Change the learning rate.
+T Note when the loss stops falling.
+@split
+W A model can memorise its training data. Held-out data shows how it does on the unseen.
+H Always, before trusting any score.
+L A small or unrepresentative test set misleads, and leakage inflates results.
+N Full data|All examples.
+N Training set|Fits the model.
+N Validation set|Tunes choices.
+N Test set|Final check.
+N Score|Honest estimate.
+S 0>1|Split|Set aside portions before anything else.
+S 1>2|Tune|Compare options on validation data.
+S 2>1|Revise|Change settings and refit.
+S 3>4|Test once|Evaluate the chosen model at the end.
+U Model selection|Pick fairly.
+U Time series|Split by date.
+U Audits|Report held-out results.
+X X_tr, X_te, y_tr, y_te = train_test_split(
+X     X, y, test_size=0.2, random_state=1)
+V Cross-validation
+C Splits|One fixed|Several rotating
+C Cost|Low|Higher
+C Best for|Large data|Small data
+Q Using test data to tune causes?|An optimistic score|Better honesty|No effect|The test set leaks into choices.
+Q Leakage means?|Information from outside training sneaks in|Lost files|Slow code|It inflates results.
+Q For forecasting, split?|By time|At random always|By file name|The future must stay unseen.
+P Split a dataset.
+T Take 100 rows on paper.
+T Choose 70, 15 and 15.
+T Say what each is for.
+@overfit
+W The goal is to perform well on new data, which needs the right amount of complexity.
+H Check for it whenever training and validation scores are compared.
+L There is no universal right complexity; it depends on data amount and noise.
+N Data|Signal plus noise.
+N Too simple|Misses the pattern.
+N Good fit|Captures the signal.
+N Too complex|Memorises noise.
+S 0>1|Underfit|High error on both training and test.
+S 1>2|Add capacity|Errors drop on both.
+S 2>3|Too much|Training error keeps falling, test error rises.
+S 3>2|Fix|More data, regularisation or a simpler model.
+U Model selection|Choose depth or degree.
+U Early stopping|Stop when validation worsens.
+U Regularisation|Penalise large weights.
+V Underfitting
+C Training error|Low (overfit)|High
+C Test error|Higher than training|High
+C Remedy|Simplify or add data|Add capacity or features
+Q Low training error, high test error?|Overfitting|Underfitting|Perfect fit|The gap is the sign.
+Q Which helps overfitting?|More training data|More parameters|Testing on training data|Noise averages out.
+Q Underfitting shows?|High error even on training data|Perfect training score|No errors|Too little capacity.
+P Find the sweet spot.
+T Try degrees 1, 3 and 11.
+T Record both errors.
+T Pick a degree and justify it.
+@features
+W Models learn faster and better when inputs express what matters.
+H Especially with tabular data and simpler models.
+L Takes domain knowledge and can leak future information.
+N Raw data|Timestamps, text, logs.
+N Transform|Derive new values.
+N Features|Model inputs.
+N Model|Learns from them.
+N Validation|Did it help?
+S 0>1|Inspect|Understand what each field means.
+S 1>2|Create|Such as day of week or a ratio.
+S 2>3|Train|Fit with the new inputs.
+S 3>4|Measure|Keep features that improve held-out scores.
+S 4>1|Iterate|Try other ideas.
+U Fraud|Spend compared with usual.
+U Delivery|Distance and rush hour.
+U Text|Word counts.
+X df["hour"] = df["time"].dt.hour
+X df["price_per_m2"] = df["price"] / df["area"]
+V Deep learning
+C Features|Hand designed|Largely learned
+C Data need|Modest|Large
+C Explainability|Better|Harder
+Q A good feature?|Is available at prediction time|Contains the answer|Is random|Otherwise it leaks.
+Q Hour from a timestamp is?|A derived feature|A label|A loss|Created from raw data.
+Q How to decide to keep it?|Check validation performance|Count letters|Guess|Evidence decides.
+P Invent features.
+T Take a bus arrival problem.
+T Propose three features.
+T Check none use the future.
+@preprocess
+W Real data has gaps, text categories and mixed scales that models cannot use directly.
+H Before training and again, identically, at prediction time.
+L Bad choices can bias results, and fitting on all data leaks information.
+N Raw data|As collected.
+N Clean|Fix missing and wrong values.
+N Encode|Categories to numbers.
+N Scale|Comparable ranges.
+N Ready data|Model input.
+S 0>1|Clean|Remove or fill problems.
+S 1>2|Encode|For example one-hot columns.
+S 2>3|Scale|Learn parameters from training data only.
+S 3>4|Apply|Use the same steps in production.
+U Tabular ML|Always needed.
+U Text|Normalise and tokenize.
+U Images|Resize and normalise.
+X pipe = make_pipeline(SimpleImputer(),
+X                      StandardScaler(), model)
+V Feature engineering
+C Aim|Make data usable|Make it informative
+C Example|Fill missing values|Create a ratio
+C Needed|Almost always|When it helps
+Q One-hot encoding does?|Makes one column per category|Sorts rows|Deletes text|Avoids false ordering.
+Q Where to fit a scaler?|On training data only|On all data|On test data|Prevents leakage.
+Q Missing values can be?|Filled or the rows removed|Ignored always|Read as zero safely|Choose deliberately.
+P Plan a pipeline.
+T List problems in an imagined sheet.
+T Choose a fix for each.
+T Order the steps.
+@scaling
+W Features with large numbers can dominate distances and slow gradient descent.
+H K-means, k-nearest neighbours, SVMs, neural networks and regularised models.
+L Min-max is sensitive to outliers; tree models usually do not need scaling.
+N Raw feature|Original units.
+N Statistics|Min, max or mean, std.
+N Min-max|To 0..1.
+N Z-score|Mean 0, std 1.
+N Model input|Comparable values.
+S 0>1|Measure|Compute statistics on training data.
+S 1>2|Normalize|(x − min) / (max − min).
+S 1>3|Standardize|(x − mean) / std.
+S 3>4|Feed|Store statistics to reuse later.
+U Distance methods|Fair comparisons.
+U Neural networks|Stable training.
+U Comparing features|Common scale.
+X z = (x - mean) / std
+X m = (x - lo) / (hi - lo)
+V Standardization
+C Range|0 to 1 (min-max)|Unbounded
+C Outliers|Very sensitive|Less, still affected
+C Result|Fixed range|Mean 0, std 1
+Q The z-score of the mean is?|0|1|100|Mean subtracted.
+Q Do decision trees need it?|Usually not|Always|Only for text|Splits depend on order.
+Q Test data uses whose statistics?|Training data's|Its own|None|Same transform.
+P Scale by hand.
+T Take 2, 4, 6.
+T Min-max them.
+T Compare with the lab.
+@evaluation
+W One number can hide serious failures. Metrics must match the cost of mistakes.
+H Comparing models and deciding whether one is good enough.
+L Metrics depend on the test data and miss things such as fairness unless checked.
+N Predictions|Model outputs.
+N Truth|Real answers.
+N Confusion matrix|Counts of hits and misses.
+N Metrics|Precision, recall, error.
+N Decision|Ship or improve.
+S 0>2|Compare|Count each outcome.
+S 1>2|Against truth|Needs held-out labels.
+S 2>3|Compute|Summaries from the counts.
+S 3>4|Judge|Weigh false alarms against misses.
+U Medical screening|Recall matters.
+U Spam|Precision matters.
+U Forecasting|Mean absolute error.
+X precision = tp / (tp + fp)
+X recall    = tp / (tp + fn)
+V Accuracy alone
+C Imbalanced data|Precision and recall reveal misses|Can look great and be useless
+C Detail|Per error type|One number
+C Choice|Fits the cost|Assumes equal costs
+Q 99% of mail is good. A model flags nothing. Accuracy?|99% yet useless|0%|50%|Imbalance fools accuracy.
+Q Recall answers?|How many real positives were found|How many flags were right|How fast it runs|TP over actual positives.
+Q Precision answers?|How many flags were right|How many positives exist|The loss|TP over flagged.
+P Choose metrics.
+T Pick a fraud detector.
+T Name the worse error.
+T Choose a metric and threshold.

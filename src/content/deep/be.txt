@@ -1,0 +1,228 @@
+@internet
+D The internet is layered. Applications (HTTP) use transport (TCP or QUIC), which uses IP to address and route packets over physical links.
+D IP delivery is best effort: packets can be lost or reordered. TCP adds ordering and retransmission. Latency is limited by distance, so content is often placed near users.
+E Visit example.com.
+E DNS returns an IP address.
+E A connection is set up, then TLS agrees encryption keys.
+E The browser sends an HTTP request.
+E The response arrives in many packets and is reassembled.
+F No request is ever created.
+F Your device cannot reach beyond the local network.
+F Names cannot be turned into addresses.
+F Packets cannot travel between networks.
+F There is nothing to answer.
+M The internet and the web are the same.|F|The web is one service on the internet.
+M Packets may take different routes.|T|Routing is per packet.
+M HTTPS hides your IP address from the server.|F|The server must know where to reply.
+A What is latency versus bandwidth?|Delay per trip versus amount per second.
+A What is a port?|A number identifying which program on a machine gets the data.
+@client-server
+D The server is the authority: it validates input, checks permission and owns shared data. The client is under the user's control and cannot be trusted.
+D Thick clients do more work locally; thin ones ask the server. Either way, plan for slow or failed requests with timeouts and safe retries.
+E A user buys 2 tickets.
+E Client sends event id and quantity, not the price.
+E Server looks up the real price.
+E Server checks stock and saves the order.
+E Server returns the confirmation and total.
+F Nobody starts the request.
+F The two sides cannot exchange messages.
+F Requests are not answered.
+F Data is not kept between requests.
+M Checks in the browser are enough for security.|F|They can be bypassed.
+M One machine can be both client and server.|T|A server often calls other servers.
+M A server must be a special kind of computer.|F|It is a role a program plays.
+A What is a timeout for?|To stop waiting forever on a failed request.
+A Why not trust a client-sent price?|It can be altered.
+@http
+D A request has a method, target, headers and maybe a body. Status classes: 2xx success, 3xx redirection, 4xx client error, 5xx server error.
+D GET is safe; GET, PUT and DELETE are idempotent; POST is not. HTTP/2 and HTTP/3 carry many requests over one connection; HTTP/3 runs over QUIC.
+E GET /logo.png, first visit: 200 with the file and an ETag.
+E Later: GET with If-None-Match set to that ETag.
+E Unchanged, so the server replies 304 with no body.
+E The browser reuses its cached copy.
+E Bandwidth is saved.
+F Nothing asks for the resource.
+F Traffic can be read or altered in transit.
+F The request is never understood.
+F There is nothing to return.
+M A 500 means the client sent bad data.|F|It signals a server failure.
+M Cookies let a stateless protocol remember users.|T|The browser resends them.
+M HTTPS makes a website trustworthy.|F|It protects the connection, not the site's honesty.
+A 401 versus 403?|Not authenticated versus authenticated but not allowed.
+A What does idempotent mean?|Repeating the request has the same effect as once.
+@apis
+D An API contract defines operations, inputs, outputs and errors. Changing it can break callers, so add fields compatibly and version breaking changes.
+D Good APIs use clear errors, pagination for lists, rate limits and idempotency keys so a retried payment is not charged twice.
+E Client: GET /orders?limit=20.
+E Server returns 20 orders and a cursor.
+E Client asks again with that cursor.
+E Too many calls: server replies 429 with Retry-After.
+E Client waits and retries.
+F Nobody calls.
+F Caller and provider cannot agree on format.
+F Requests are not handled.
+F There is nothing behind the interface to serve.
+M Every API is a web API.|F|Libraries and operating systems have APIs too.
+M Rate limits protect the service.|T|They cap usage.
+M Removing a response field is always safe.|F|Callers may depend on it.
+A What is pagination?|Returning results in pages.
+A What is a webhook?|The provider calls your URL when something happens.
+@rest
+D REST models things as resources with URLs, uses HTTP's methods and status codes, and keeps each request self-contained.
+D Use plural nouns, filter with query parameters and report errors consistently. Many “REST” APIs follow only part of the original style.
+E POST /tasks {"title": "Pay rent"} → 201 and Location: /tasks/9.
+E GET /tasks/9 → 200.
+E PATCH /tasks/9 {"done": true} → 200.
+E DELETE /tasks/9 → 204.
+E GET /tasks/9 → 404.
+F No requests are made.
+F Resources cannot be identified.
+F Nothing handles the request.
+F The client gets no data back.
+M URLs should be verbs like /getUser.|F|Name resources; the method is the verb.
+M 201 suits a successful creation.|T|With the new location.
+M PUT and PATCH are identical.|F|PUT replaces; PATCH changes part.
+A Why stateless?|Any server can handle any request.
+A How filter a list?|Query parameters, such as ?done=false.
+@authn
+D Factors are something you know, have or are. Passwords are stored as salted, deliberately slow hashes such as Argon2 or bcrypt. Passkeys use a key pair, so no shared secret is sent.
+D Defend the flow: rate limit attempts, give the same error for unknown user and wrong password, and protect session cookies with HttpOnly, Secure and SameSite.
+E User signs up with a password.
+E Server stores salt + slow hash, never the password.
+E At login the entered password is hashed the same way.
+E Hashes match, so a session id is issued.
+E A cookie carries it on later requests.
+F Nobody claims an identity.
+F There is no proof to check.
+F Proof is never verified.
+F There is nothing to compare against.
+F The user must log in on every request.
+M Hashing and encryption are the same.|F|Hashing is one-way.
+M Salting stops identical passwords having identical hashes.|T|Each gets a random salt.
+M SMS codes are as strong as passkeys.|F|SMS can be intercepted or phished.
+A Why a slow hash?|To make guessing stolen hashes expensive.
+A What is MFA?|Requiring two or more different factors.
+@authz
+D Role-based control grants by role. Attribute-based control also weighs ownership, department, time and more. Deny by default.
+D The classic bug is checking that a user is logged in but not that the record is theirs: changing /invoices/12 to /invoices/13 shows someone else's data.
+E Ravi requests GET /invoices/13.
+E He is authenticated.
+E Invoice 13 belongs to Meera.
+E Policy: owner or accountant only. Ravi is neither.
+E Server returns 403 (or 404 to hide existence).
+F Nobody is known to decide about.
+F There is no request to judge.
+F No rule says who may do what.
+F No verdict is reached.
+F There is nothing to protect.
+M Hard-to-guess ids replace permission checks.|F|Ids leak; always check.
+M Deny by default is good practice.|T|Forgotten rules then fail safely.
+M Logging in grants access to everything.|F|Permissions are separate.
+A What is least privilege?|Only the access needed for the job.
+A RBAC versus ABAC?|Roles only, or rules over attributes too.
+@jwt
+D The form is base64url(header).base64url(payload).signature. HS256 uses one shared secret; RS256 and ES256 sign with a private key and verify with a public one.
+D Verify the signature with a fixed allowed algorithm and check expiry, issuer and audience. Keep lifetimes short; use refresh tokens that can be revoked.
+E Payload: {"sub": "42", "exp": 1800000000}.
+E Encode header and payload.
+E Sign them with the key.
+E Attacker edits sub to 1 and re-encodes.
+E Signature no longer matches, so the server rejects it.
+F Nothing states how it was signed.
+F The token carries no claims.
+F Anyone could forge claims.
+F Nothing presents the token.
+F Claims are accepted without any check.
+M A JWT hides its contents.|F|A signed token is only encoded.
+M Expiry limits damage from theft.|T|The window is bounded.
+M Logout always invalidates a JWT instantly.|F|Without a server-side list it lives until expiry.
+A Why fix the algorithm on the server?|To stop attackers choosing a weak one.
+A What is a refresh token?|A longer-lived, revocable token used to get new access tokens.
+@middleware
+D Each middleware receives request, response and next. It can read, modify, reply or pass on. Errors go to error-handling middleware.
+D Order is behaviour: body parsing before validation, authentication before authorization, logging early enough to see rejections.
+E Request POST /notes arrives.
+E Logger records it and calls next.
+E JSON parser fills req.body.
+E Auth finds no token and replies 401.
+E The handler never runs.
+F Nothing enters the chain.
+F Requests leave no trace.
+F Anyone reaches the handler.
+F No business work is done.
+F The client gets no answer.
+M Middleware runs in the order registered.|T|In Express and similar.
+M Every middleware must end the request.|F|Most call next.
+M Order does not matter for security.|F|Checks must come before the action.
+A What if neither next nor a reply?|The request hangs until timeout.
+A Give a cross-cutting concern.|Logging, auth, parsing or rate limiting.
+@node
+D Node runs your JavaScript on one main thread. The event loop processes timers and I/O callbacks; the operating system and a thread pool do waiting work.
+D Promise callbacks (microtasks) run before the next timer. CPU-heavy work belongs in worker threads or another service.
+E console.log("A").
+E setTimeout(() => log("B"), 0).
+E Promise.resolve().then(() => log("C")).
+E console.log("D").
+E Output: A, D, C, B.
+F There is nothing to run.
+F JavaScript cannot execute.
+F Callbacks are never resumed.
+F No files or network are reachable.
+M Node is multi-threaded for your code by default.|F|Your JavaScript runs on one thread.
+M Blocking the loop delays everyone.|T|Other callbacks wait.
+M await blocks the whole server.|F|It pauses only that function.
+A When is Node a good fit?|Many I/O-bound requests.
+A What is npm?|The package registry and tool.
+@express
+D An app is a stack of middleware and routes matched by method and path. Route parameters come from req.params, query strings from req.query and parsed bodies from req.body.
+D Add validation, a central error handler and security headers yourself. In Express 5, rejected promises from handlers reach the error handler.
+E app.get('/users/:id', handler).
+E Request GET /users/7?full=1.
+E req.params.id is "7" (a string).
+E req.query.full is "1".
+E Handler replies res.json or res.sendStatus(404).
+F Nothing arrives.
+F Shared steps are skipped.
+F Requests are not matched to code.
+F The request is matched but not served.
+F The client waits forever.
+M Route parameters arrive as strings.|T|Convert and validate them.
+M Express validates input automatically.|F|You add it.
+M The first matching route that replies wins.|T|Later ones are not reached.
+A What is a router object?|A group of related routes mounted under a path.
+A Where handle errors?|In an error middleware with four arguments.
+@websockets
+D After an HTTP upgrade, both sides send frames on one TCP connection. There are no built-in acknowledgements for your messages or automatic reconnection.
+D Plan heartbeats, reconnect with backoff, resend of missed messages and a shared message bus when there are several servers. For one-way updates, server-sent events are simpler.
+E Client connects with a last-seen id of 120.
+E Server sends messages 121 and 122.
+E The network drops.
+E Client waits 1s, 2s, 4s between retries.
+E It reconnects with id 122 and receives what it missed.
+F Nobody opens a connection.
+F The protocol never switches.
+F Each message needs a new request.
+F There is no one to push updates.
+M WebSockets reconnect by themselves.|F|You write that.
+M The server can send at any time.|T|The channel is two-way.
+M Use WebSockets for every request.|F|Plain HTTP is simpler and cacheable.
+A What is a heartbeat?|A periodic ping to detect dead connections.
+A SSE versus WebSocket?|SSE is server to client only.
+@servers
+D A reverse proxy terminates TLS and spreads traffic. Stateless app servers scale by adding copies. Caches absorb repeated reads; queues move slow work out of the request.
+D The database is often the hardest part to scale: index well, add read replicas, then consider partitioning. Measure before adding parts.
+E Product page takes 300 ms, 250 ms in the database.
+E Cache the result for 60 s.
+E 100 requests a minute now cause 1 query instead of 100.
+E Page takes about 50 ms on a hit.
+E Trade-off: data may be up to 60 s old.
+F No traffic exists.
+F Clients must know individual servers.
+F Nothing runs the logic.
+F Every request does the full work.
+F Data cannot be saved.
+M Adding servers fixes any slow system.|F|The bottleneck may be the database.
+M Caches can serve stale data.|T|Plan expiry or invalidation.
+M A single proxy cannot be a point of failure.|F|It needs redundancy too.
+A Vertical versus horizontal scaling?|A bigger machine versus more machines.
+A Why use a queue?|To do slow work later and smooth spikes.
