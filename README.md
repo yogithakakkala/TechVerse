@@ -2,7 +2,7 @@
 
 An interactive, visual way to learn AI and technology. Instead of reading definitions, you change inputs, run simulations and watch what happens.
 
-**Live demo:** https://YOUR-USERNAME.github.io/techverse/
+**Live demo:** https://yogithakakkala.github.io/TechVerse/
 
 ## What's inside
 
